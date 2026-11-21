@@ -1,0 +1,4 @@
+Fixed on 2026-11-20 03:00 EST, before any round-3 result: mapper-rb replaces mapper-codes as "ours" only if, on
+DelegationSet dev, (a) exact tool set on the 340 clean dev keys is not more than 1% below mapper-codes (308),
+(b) exact codes on the 57 code dev keys is not lower than mapper-codes (41), and (c) exact tool set on the rb dev keys
+(re-spoken, noisy) is higher than mapper-codes. FD-Bench and BFCL are reported for every mapper but never used to choose.

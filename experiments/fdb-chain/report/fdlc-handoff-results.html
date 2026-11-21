@@ -1,0 +1,505 @@
+<title>FDLC Handoff Results</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+SC:wght@400;700&family=JetBrains+Mono:wght@400&display=swap">
+<style id="page-style">
+/* Layout: one column of report text like a LaTeX article; booktabs tables with captions below; a single paper theme by choice. English and Chinese versions on one page, switched by a button; tables stay English. */
+:root {
+  --paper: #ffffff;
+  --ink: #111111;
+  --muted: #555555;
+  --rule: #111111;
+  --hair: #bdbdbd;
+  --link: #1a1a9c;
+  --serif: "STIX Two Text", "Times New Roman", Times, serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+html { background: var(--paper); }
+body { background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 17px; line-height: 1.5; }
+.page { max-width: 1120px; margin: 0 auto; padding-block: 48px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { text-align: center; display: grid; gap: 6px; margin-bottom: 36px; }
+h1 { font-size: 1.75rem; font-weight: 400; margin: 0; text-wrap: balance; line-height: 1.25; }
+.sub { font-size: 1.05rem; margin: 0; }
+.date { font-size: 1rem; margin: 10px 0 0; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 40px 0 10px; text-wrap: balance; }
+h2 .n { margin-right: 0.8em; }
+p { margin: 0 0 12px; }
+ul { margin: 0 0 12px; padding-left: 1.3em; }
+li { margin-bottom: 4px; }
+a { color: var(--link); }
+code, .mono { font-family: var(--mono); font-size: 0.82em; }
+.tw { overflow-x: auto; margin: 18px 0 6px; }
+table { border-collapse: collapse; margin: 0 auto; font-size: 0.86rem; font-variant-numeric: tabular-nums; line-height: 1.35; }
+thead tr:first-child th { border-top: 1.4px solid var(--rule); }
+thead tr:last-child th { border-bottom: 0.8px solid var(--rule); }
+tbody tr:last-child td { border-bottom: 1.4px solid var(--rule); }
+tbody tr.mid td { border-top: 0.8px solid var(--rule); }
+th, td { padding: 4px 10px; text-align: left; vertical-align: top; white-space: nowrap; }
+th { font-weight: 400; }
+th.grp { text-align: center; border-bottom: 0.6px solid var(--hair); padding-bottom: 2px; }
+td.num, th.num { text-align: center; }
+td .s { display: block; font-size: 0.78rem; color: var(--muted); }
+.cap { font-size: 0.92rem; margin: 6px 0 0; }
+b, strong { font-weight: 700; }
+.setup dt { font-weight: 700; display: inline; }
+.setup dd { display: inline; margin: 0; }
+.setup div { margin-bottom: 6px; }
+@media (max-width: 520px) { body { font-size: 16px; } h1 { font-size: 1.45rem; } }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); border-bottom: 1px solid var(--hair);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--paper); z-index: 10; }
+.bar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 1040px; margin: 0 auto; padding-block: 6px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.fmt { display: none; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.bar.on .fmt { display: flex; }
+.sep { width: 1px; height: 18px; background: var(--hair); margin: 0 2px; }
+.bar button, .bar select, .clr { font: inherit; line-height: 1; height: 28px; padding: 0 9px; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--hair); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.bar select { padding: 0 4px; }
+.bar button:hover, .clr:hover { border-color: var(--ink); }
+.clr input { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; }
+.tstatus { color: var(--muted); margin-left: auto; white-space: nowrap; }
+.langbtn { margin-left: 4px; }
+.page:focus { outline: none; }
+#v-zh { font-family: "STIX Two Text", "Noto Serif SC", "Songti SC", "SimSun", serif; line-height: 1.7; }
+#v-zh table { font-family: "STIX Two Text", "Times New Roman", Times, serif; }
+</style>
+
+<script type="text/plain" id="bar-src"><div class="bar" id="bar"><div class="bar-in"><div class="fmt"><select data-cmd="formatBlock" title="段落样式"><option value="">样式</option><option value="<p>">正文</option><option value="<h1>">大标题</option><option value="<h2>">标题</option><option value="<h3>">小标题</option></select><select data-cmd="fontSize" title="字号"><option value="">字号</option><option value="2">小</option><option value="3">正常</option><option value="4">大</option><option value="5">更大</option></select><span class="sep"></span><button type="button" data-cmd="bold" title="加粗"><b>B</b></button><button type="button" data-cmd="italic" title="斜体"><i>I</i></button><button type="button" data-cmd="underline" title="下划线"><u>U</u></button><button type="button" data-cmd="strikeThrough" title="删除线"><s>S</s></button><label class="clr" title="文字颜色">字色<input type="color" data-cmd="foreColor" value="#b42318"></label><label class="clr" title="背景高亮">高亮<input type="color" data-cmd="hiliteColor" value="#fff3a3"></label><span class="sep"></span><button type="button" data-cmd="insertUnorderedList" title="无序列表">• 列表</button><button type="button" data-cmd="insertOrderedList" title="编号列表">1. 列表</button><button type="button" data-cmd="justifyLeft" title="左对齐">左</button><button type="button" data-cmd="justifyCenter" title="居中">中</button><span class="sep"></span><button type="button" id="rowadd" title="在光标所在行下面加一行">+ 行</button><button type="button" id="rowdel" title="删除光标所在行">− 行</button><span class="sep"></span><button type="button" data-cmd="removeFormat" title="清除格式">清除格式</button><button type="button" data-cmd="undo" title="撤销">撤销</button><button type="button" data-cmd="redo" title="重做">重做</button></div><span class="tstatus" id="tstatus"></span><button type="button" class="langbtn" id="langbtn">中文</button></div></div></script>
+<div class="bar" id="bar"><div class="bar-in"><div class="fmt"><select data-cmd="formatBlock" title="段落样式"><option value="">样式</option><option value="<p>">正文</option><option value="<h1>">大标题</option><option value="<h2>">标题</option><option value="<h3>">小标题</option></select><select data-cmd="fontSize" title="字号"><option value="">字号</option><option value="2">小</option><option value="3">正常</option><option value="4">大</option><option value="5">更大</option></select><span class="sep"></span><button type="button" data-cmd="bold" title="加粗"><b>B</b></button><button type="button" data-cmd="italic" title="斜体"><i>I</i></button><button type="button" data-cmd="underline" title="下划线"><u>U</u></button><button type="button" data-cmd="strikeThrough" title="删除线"><s>S</s></button><label class="clr" title="文字颜色">字色<input type="color" data-cmd="foreColor" value="#b42318"></label><label class="clr" title="背景高亮">高亮<input type="color" data-cmd="hiliteColor" value="#fff3a3"></label><span class="sep"></span><button type="button" data-cmd="insertUnorderedList" title="无序列表">• 列表</button><button type="button" data-cmd="insertOrderedList" title="编号列表">1. 列表</button><button type="button" data-cmd="justifyLeft" title="左对齐">左</button><button type="button" data-cmd="justifyCenter" title="居中">中</button><span class="sep"></span><button type="button" id="rowadd" title="在光标所在行下面加一行">+ 行</button><button type="button" id="rowdel" title="删除光标所在行">− 行</button><span class="sep"></span><button type="button" data-cmd="removeFormat" title="清除格式">清除格式</button><button type="button" data-cmd="undo" title="撤销">撤销</button><button type="button" data-cmd="redo" title="重做">重做</button></div><span class="tstatus" id="tstatus"></span><button type="button" class="langbtn" id="langbtn">中文</button></div></div>
+<div class="page" id="page">
+<div id="v-en" lang="en">
+<header>
+  <h1>Latent vs. text handoff in a full-duplex voice agent</h1>
+  <p class="sub">FDLC results on FD-Bench v3 and DelegationSet</p>
+  <p class="date">18 November 2026</p>
+</header>
+
+
+<h2 id="why-asr"><span class="n">1</span>Why we test a token + ASR handoff</h2>
+<p>Every published full-duplex front-end/back-end system we found hands the request to the back end as <em>text</em>. The front end emits a special token, and the back end reads a streaming ASR transcript of the conversation. None of them hands over latent states.</p>
+
+<div class="tw"><table>
+<thead><tr><th>System</th><th>Front end emits</th><th>Back end receives</th><th>Result back to the front end</th></tr></thead>
+<tbody>
+<tr><td>MoshiRAG (Kyutai, ICML 2026, <a href="https://arxiv.org/abs/2604.12928">2604.12928</a>)</td><td><code>&lt;ret&gt;</code></td><td>text from a 1B streaming ASR (about 0.5 s lag)</td><td>text, through a reference encoder</td></tr>
+<tr><td>NVIDIA (<a href="https://arxiv.org/abs/2609.19334">2609.19334</a>)</td><td><code>&lt;tc_bos&gt;</code></td><td>streaming ASR transcript</td><td>text</td></tr>
+<tr><td>SALMONN-duo (<a href="https://arxiv.org/abs/2609.34247">2609.34247</a>)</td><td>DELEGATE token</td><td>conversation snapshot (ASR transcript; gold transcript in evaluation)</td><td>text, inserted per time block</td></tr>
+<tr><td>Context Spanning (<a href="https://arxiv.org/abs/2609.33443">2609.33443</a>)</td><td><code>&lt;ret&gt;</code></td><td>text</td><td>text</td></tr>
+<tr class="mid"><td>Ours, text objective</td><td><code>spawn_thinking</code> + objective</td><td>the objective the front end wrote</td><td>text</td></tr>
+<tr><td>Ours, latent</td><td><code>spawn_thinking</code> (or the probe, earlier)</td><td>front-end KV rows through the mapper</td><td>text</td></tr>
+</tbody></table></div>
+<p class="cap">Table 1: How published full-duplex systems hand a request to the back end.</p>
+
+<ul>
+<li><strong>It is the standard baseline.</strong> Token + streaming ASR is what MoshiRAG, NVIDIA, SALMONN-duo and Context Spanning do, so reviewers will ask for it.</li>
+<li><strong>Our earlier text baseline was too slow to be fair.</strong> Writing an objective means decoding it word by word, so the back end starts 1.8 s later than with a token (Table 2). Comparing latent only against it would overstate how fast latent is.</li>
+<li><strong>The comparison is paired.</strong> The ASR route keeps the same front end, trigger, back end and tools as the latent route, and changes only what the back end receives.</li>
+</ul>
+<p>Our ASR route transcribes all the audio heard so far, at the trigger, with Whisper large-v3-turbo (median 0.54 s, counted in the latency). A streaming ASR would already have most of the transcript, so the ASR times below are an upper bound by about that much.</p>
+
+<h2 id="setup"><span class="n">2</span>Setup</h2>
+<div class="setup">
+<div><dt>Front end.</dt> <dd>MiniCPM-o 4.5 with the ft_short LoRA, in the live full-duplex loop. Back end: Qwen3-14B on vLLM with Matthew's KV connector.</dd></div>
+<div><dt>Mapper.</dt> <dd>kd-r32-ftd-s1 (Matthew): a frozen ridge map W₀ plus a rank-32 correction. Rows cover every audio unit up to the end of the request.</dd></div>
+<div><dt>Routes.</dt> <dd>
+  <b>ASR</b>: token, then the Whisper transcript.
+  <b>Latent (name)</b>: rows; the back end starts when the front end names <code>spawn_thinking</code>.
+  <b>Latent (probe)</b>: rows; the back end starts when the delegation probe fires (the name is the fallback).
+  <b>Text objective</b>: the objective; the back end starts when the call closes.</dd></div>
+<div><dt>Benchmark.</dt> <dd>FD-Bench v3, 100 real recordings, scored by its own strict scorer with exact argument match. Tables 2–5 use a front end with no tools of its own, which delegates everything; they keep the 92 items where every route handed off.</dd></div>
+<div><dt>Delegation gold.</dt> <dd>An item should be delegated if some tool it needs is not in the front end's tool list. The lists are: <i>split2</i> (front end holds add_to_cart, modify_autopay, search_apartments, search_flights, search_products); <i>split</i> (the original fast tools); and, on DelegationSet, <i>orig</i>, <i>none</i> and <i>flip</i>.</dd></div>
+</div>
+
+<h2 id="main"><span class="n">3</span>Main comparison: ASR, text and latent handoff</h2>
+<div class="tw"><table>
+<thead><tr><th>Handoff route (same front end, back end and tools)</th><th class="num">Back end starts</th><th class="num">First tool call</th><th class="num">Result delivered</th><th class="num">Strict pass</th><th class="num">vs. ASR (+/−, p)</th><th class="num">Tool F1</th><th class="num">Arg. acc.</th></tr></thead>
+<tbody>
+<tr><td>Token + ASR (Whisper large-v3-turbo at the trigger)</td><td class="num">5.69</td><td class="num">7.47</td><td class="num">10.0</td><td class="num"><b>42/92</b></td><td class="num">—</td><td class="num"><b>0.979</b></td><td class="num"><b>0.553</b></td></tr>
+<tr><td>Token + streaming ASR (Kyutai STT 1B, words emitted by the trigger), probe v2 trigger</td><td class="num"><b>1.22</b></td><td class="num">5.69</td><td class="num"><b>7.58</b></td><td class="num">39/92</td><td class="num">+2/−5, 0.453</td><td class="num">0.972</td><td class="num">0.536</td></tr>
+<tr class="mid"><td>Reference: token + the benchmark's script of the user's words (not deployable)</td><td class="num">5.69</td><td class="num">6.96</td><td class="num">—</td><td class="num">36/92</td><td class="num">+2/−8, 0.109</td><td class="num">0.986</td><td class="num">0.469</td></tr>
+<tr><td>Text objective (written by the front end)</td><td class="num">7.45</td><td class="num">8.97</td><td class="num">12.0</td><td class="num">30/92</td><td class="num">+5/−17, 0.017</td><td class="num">0.960</td><td class="num">0.415</td></tr>
+<tr class="mid"><td>Latent rows, our mapper (round 2, spelled codes), name trigger</td><td class="num">5.69</td><td class="num">7.02</td><td class="num">10.0</td><td class="num">40/92</td><td class="num">+4/−6, 0.754</td><td class="num">0.932</td><td class="num">0.525</td></tr>
+<tr><td>Latent rows, our mapper (round 2, spelled codes), probe v2 trigger</td><td class="num">1.24</td><td class="num"><b>5.63</b></td><td class="num"><b>7.58</b></td><td class="num">40/92</td><td class="num">+4/−6, 0.754</td><td class="num">0.932</td><td class="num">0.525</td></tr>
+</tbody></table></div>
+<p class="cap">Table M: FD-Bench v3, delegate-only front end, the 92 items every route handed off. Times are medians in seconds after the user stops speaking; p is a two-sided sign test on strict passes. Our mapper is 2 passes below Whisper ASR, not significant (p 0.754), and level with streaming ASR (+8/−7, p 1.0). With the probe v2 trigger our mapper passes the same 40 items (+0/−0) and reaches its first call 1.39 s sooner; against streaming ASR on the same trigger it is +8/−7 (p 1.0), 0.06 s sooner to the first call and level at delivery. Streaming ASR uses the probe v2 trigger; with the name trigger it passed the same 39 items and reached its first call at 6.86 s. The script reference scores below Whisper because the script spells codes with hyphens (A-B-C-1-2-3) and the strict scorer wants ABC123; Whisper writes them joined.</p>
+
+<h2 id="e1"><span class="n">4</span>E1. Latency of the handoff routes</h2>
+<div class="tw"><table>
+<thead>
+<tr><th rowspan="2">Route</th><th class="grp" colspan="3">Seconds after the user's request ends, median [IQR]</th></tr>
+<tr><th class="num">back end starts</th><th class="num">first tool call out</th><th class="num">answer reaches the front end</th></tr>
+</thead>
+<tbody>
+<tr><td>Token + ASR (name)</td><td class="num">5.69 [4.69, 6.70]</td><td class="num">7.47 [6.14, 8.80]</td><td class="num">10.00 [9.00, 13.00]</td></tr>
+<tr><td>Latent rows (name)</td><td class="num">5.69 [4.68, 6.69]</td><td class="num">7.14 [5.72, 8.25]</td><td class="num">10.00 [9.00, 12.00]</td></tr>
+<tr><td>Latent rows (old probe)</td><td class="num">1.25 [1.23, 4.68]</td><td class="num"><b>5.62</b> [4.69, 6.71]</td><td class="num">8.10 [6.54, 10.00]</td></tr>
+<tr><td>Latent rows (probe v2)</td><td class="num"><b>1.24</b> [1.23, 2.22]</td><td class="num"><b>5.62</b> [4.62, 6.62]</td><td class="num"><b>7.62</b> [6.24, 9.11]</td></tr>
+<tr><td>Text objective (close)</td><td class="num">7.45 [6.08, 8.94]</td><td class="num">8.97 [7.35, 10.80]</td><td class="num">12.00 [10.00, 14.00]</td></tr>
+</tbody></table></div>
+<p class="cap">Table 2: FD-Bench v3, delegate-only front end, 92 paired items. With the same trigger, ASR minus latent at the first tool call is a median of 0.49 s (95% CI [0.47, 0.53]); at delivery it is 0.00 s (CI [0.0, 0.5]).</p>
+
+<h2 id="e2"><span class="n">5</span>E2. Accuracy of the handoff routes</h2>
+<div class="tw"><table>
+<thead><tr><th>Route</th><th class="num">pass (strict)</th><th class="num">tool selection F1</th><th class="num">argument accuracy</th></tr></thead>
+<tbody>
+<tr><td>Token + ASR (name)</td><td class="num"><b>42/92</b></td><td class="num"><b>0.979</b></td><td class="num"><b>0.553</b></td></tr>
+<tr><td>Latent rows (name)</td><td class="num">31/92</td><td class="num">0.843</td><td class="num">0.440</td></tr>
+<tr><td>Latent rows (old probe)</td><td class="num">32/92</td><td class="num">0.847</td><td class="num">0.446</td></tr>
+<tr><td>Latent rows (probe v2)</td><td class="num">32/92</td><td class="num">0.847</td><td class="num">0.446</td></tr>
+<tr><td>Text objective (close)</td><td class="num">30/92</td><td class="num">0.960</td><td class="num">0.415</td></tr>
+</tbody></table></div>
+<p class="cap">Table 3: The same 92 items as Table 2. Both probe runs hand the back end the same rows (all units up to the end of the request), so they score the same.</p>
+
+<h2 id="e3"><span class="n">6</span>E3. Where latent rows lose against ASR</h2>
+<div class="tw"><table>
+<thead><tr><th></th><th class="num">Token + streaming ASR (probe v2)</th><th class="num">Latent rows, mapper (probe v2)</th></tr></thead>
+<tbody>
+<tr><td>Items passed by this route only</td><td class="num">7</td><td class="num">8</td></tr>
+<tr><td>Items passed by both / by neither</td><td class="num" colspan="2">32 / 45</td></tr>
+<tr class="mid"><td>Expected calls never made</td><td class="num"><b>7/142</b></td><td class="num">13/142</td></tr>
+<tr><td>Items with calls that were not expected</td><td class="num"><b>1/92</b></td><td class="num">7/92</td></tr>
+<tr class="mid"><td>Wrong or missing argument, code values (K2, XYZ88)</td><td class="num">14/67</td><td class="num">14/67</td></tr>
+<tr><td>… numbers</td><td class="num"><b>4/61</b></td><td class="num">5/57</td></tr>
+<tr><td>… free text (names, cities, product words)</td><td class="num">24/108</td><td class="num"><b>22/103</b></td></tr>
+<tr><td>… dates</td><td class="num">13/13</td><td class="num">14/14</td></tr>
+<tr><td>… enums</td><td class="num"><b>8/9</b></td><td class="num">9/9</td></tr>
+</tbody></table></div>
+<p class="cap">Table 4: The 92 paired items, both routes on the probe v2 trigger: streaming ASR (Kyutai) against our mapper (round 2). Argument counts include only calls the route actually made. Dates fail on both routes because exact match does not normalise date formats. The mapper passes 8 items streaming ASR fails and fails 7 it passes (p 1.0). It misses more tools (13 vs. 7) and makes extra calls on more items (7 vs. 1); on argument values the two are close (14 vs. 14 wrong codes).</p>
+
+<h2 id="e4"><span class="n">7</span>E4. Pass rate by request length and number of tasks</h2>
+<div class="tw"><table>
+<thead><tr><th></th><th class="num">items</th><th class="num">Token + streaming ASR (probe v2)</th><th class="num">Latent rows, mapper (probe v2)</th><th class="num">Latent rows, Matthew's mapper (probe v2)</th></tr></thead>
+<tbody>
+<tr><td>Request audio &lt; 15 s</td><td class="num">26</td><td class="num">14</td><td class="num">14</td><td class="num">13</td></tr>
+<tr><td>15–20 s</td><td class="num">33</td><td class="num">17</td><td class="num">17</td><td class="num">13</td></tr>
+<tr><td>≥ 20 s</td><td class="num">33</td><td class="num">8</td><td class="num">9</td><td class="num">6</td></tr>
+<tr class="mid"><td>1 expected call</td><td class="num">58</td><td class="num">29</td><td class="num">31</td><td class="num">27</td></tr>
+<tr><td>2 expected calls</td><td class="num">18</td><td class="num">8</td><td class="num">7</td><td class="num">5</td></tr>
+<tr><td>3 expected calls</td><td class="num">16</td><td class="num">2</td><td class="num">2</td><td class="num">0</td></tr>
+<tr class="mid"><td>All</td><td class="num">92</td><td class="num">39</td><td class="num">40</td><td class="num">32</td></tr>
+</tbody></table></div>
+<p class="cap">Table 5: Strict passes, 92 paired items, all routes on the probe v2 trigger; "mapper" is ours (round 2) and the ASR is streaming (Kyutai). Request audio is the number of mapped rows (every audio unit up to the end of the request) at 10 rows per second. Our mapper is within 2 items of streaming ASR in every group; Matthew's mapper falls behind most on long requests and on requests with several tasks.</p>
+
+<h2 id="e5"><span class="n">8</span>E5. Who decides to delegate</h2>
+<div class="tw"><table>
+<thead>
+<tr><th rowspan="2">Decider</th><th rowspan="2">reads</th><th class="grp" colspan="3">DelegationSet test</th><th class="grp" colspan="2">FD-Bench v3</th></tr>
+<tr><th class="num">orig</th><th class="num">none</th><th class="num">flip</th><th class="num">split2</th><th class="num">split</th></tr>
+</thead>
+<tbody>
+<tr><td>Front end (its own <code>spawn_thinking</code>)</td><td>audio</td>
+  <td class="num">574/695<span class="s">164/262 · 23/433</span></td><td class="num">538/656<span class="s">407/485 · 40/171</span></td><td class="num">430/485<span class="s">169/223 · 1/262</span></td>
+  <td class="num">82/100<span class="s">45/60 · 3/40</span></td><td class="num">89/100<span class="s">6/16 · 1/84</span></td></tr>
+<tr><td>Probe v2, front-end labels, 3 checks (live)</td><td>front-end state</td>
+  <td class="num">–</td><td class="num">–</td><td class="num">–</td>
+  <td class="num">83/100<span class="s">45/60 · 2/40</span></td><td class="num">–</td></tr>
+<tr><td>Probe v2, gold labels, 1 check</td><td>front-end state</td>
+  <td class="num">632/695<span class="s">211/262 · 12/433</span></td><td class="num">540/655<span class="s">400/484 · 31/171</span></td><td class="num">435/484<span class="s">173/222 · <b>0/262</b></span></td>
+  <td class="num">–</td><td class="num">–</td></tr>
+<tr class="mid"><td>Qwen3-14B, zero-shot</td><td>transcript</td>
+  <td class="num">581/695<span class="s">242/262 · 94/433</span></td><td class="num">478/656<span class="s">471/485 · 164/171</span></td><td class="num">346/485<span class="s">174/223 · 90/262</span></td>
+  <td class="num"><b>96/100</b><span class="s">56/60 · 0/40</span></td><td class="num"><b>95/100</b><span class="s">15/16 · 4/84</span></td></tr>
+<tr><td></td><td>Whisper</td>
+  <td class="num">–</td><td class="num">–</td><td class="num">–</td>
+  <td class="num"><b>89/92</b><span class="s">52/55 · 0/37</span></td><td class="num"><b>88/92</b><span class="s">12/14 · 2/78</span></td></tr>
+<tr class="mid"><td>Router, Qwen3-1.7B trained on gold</td><td>transcript</td>
+  <td class="num"><b>643/695</b><span class="s">235/262 · 25/433</span></td><td class="num"><b>631/695</b><span class="s">455/485 · 34/210</span></td><td class="num"><b>663/695</b><span class="s">195/223 · 4/472</span></td>
+  <td class="num">76/100<span class="s">43/60 · 7/40</span></td><td class="num">76/100<span class="s">4/16 · 12/84</span></td></tr>
+<tr><td></td><td>Whisper</td>
+  <td class="num">–</td><td class="num">–</td><td class="num">–</td>
+  <td class="num">67/92<span class="s">39/55 · 9/37</span></td><td class="num">72/92<span class="s">4/14 · 10/78</span></td></tr>
+</tbody></table></div>
+<p class="cap">Table 6: Accuracy against the gold delegation label; the small line is recall · false fires. The front end and the zero-shot model are scored on items where the front end gave a valid reply, so their DelegationSet denominators are smaller. The 1.7B router was chosen over 0.6B on DelegationSet dev (92.4% vs. 90.5%), frozen, and run on FD-Bench once; it takes 29 ms per decision (A100, about 285 tokens).</p>
+
+<h2 id="e6"><span class="n">9</span>E6. Early start: probe v2 vs. the old probe</h2>
+<div class="tw"><table>
+<thead>
+<tr><th rowspan="2">Probe</th><th class="grp" colspan="4">split2 front end (100 items, 60 to delegate)</th><th class="grp" colspan="2">Delegate-only front end (100 items)</th></tr>
+<tr><th class="num">AUC</th><th class="num">recall</th><th class="num">false fires</th><th class="num">time saved</th><th class="num">recall</th><th class="num">time saved</th></tr>
+</thead>
+<tbody>
+<tr><td>Old probe (layer 27, first check only)</td><td class="num">0.916</td><td class="num">30/60</td><td class="num">2/40</td><td class="num">2.35 s</td><td class="num">54/100</td><td class="num">2.41 s</td></tr>
+<tr><td>Probe v2 (layer 27, up to 3 checks before a tool call opens)</td><td class="num"><b>0.939</b></td><td class="num"><b>45/60</b></td><td class="num">2/40</td><td class="num"><b>3.38 s</b></td><td class="num"><b>91/100</b></td><td class="num"><b>3.62 s</b></td></tr>
+</tbody></table></div>
+<p class="cap">Table 7: Frozen probes, both scored at the checks of the same live runs, against the gold label. Time saved is the mean, over the items the front end delegated, of how much earlier the probe fired than the name (0 if it did not fire early). Probe v2 was chosen on DelegationSet dev only, and its threshold keeps false fires ≤ 5% there.</p>
+
+<h2 id="e7"><span class="n">10</span>E7. Error analysis of the mapper: v1 (Matthew's kd-r32-ftd-s1) and v2 (ours)</h2>
+<div class="tw"><table>
+<thead><tr><th>Reference words recovered</th><th class="num">Qwen recites mapper v1 rows</th><th class="num">Qwen recites mapper v2 rows</th><th class="num">Whisper</th></tr></thead>
+<tbody>
+<tr><td>All words</td><td class="num">0.855</td><td class="num">0.850</td><td class="num"><b>0.895</b></td></tr>
+<tr><td>Content words</td><td class="num">0.934</td><td class="num">0.931</td><td class="num"><b>0.960</b></td></tr>
+<tr><td>Codes (K2, XYZ88)</td><td class="num">0.72</td><td class="num">0.63</td><td class="num"><b>0.80</b></td></tr>
+<tr><td>Numbers</td><td class="num"><b>0.70</b></td><td class="num"><b>0.71</b></td><td class="num">0.60</td></tr>
+</tbody></table></div>
+<p class="cap">Table 8: FD-Bench v3, 99 items; Qwen3-14B sees only the mapped rows and repeats the request word for word. Its recitation and the Whisper transcript share 0.90 of their words.</p>
+<div class="tw"><table>
+<thead><tr><th>Back end's user turn</th><th class="num">First call: right tool</th><th class="num">First call: fully right</th></tr></thead>
+<tbody>
+<tr><td>Mapper v1 rows, act directly</td><td class="num">78/92</td><td class="num">45/92</td></tr>
+<tr><td>Mapper v1 rows, recite to text first, then act</td><td class="num"><b>92/92</b></td><td class="num">53/92</td></tr>
+<tr class="mid"><td>Mapper v2 rows, act directly</td><td class="num">88/92</td><td class="num">51/92</td></tr>
+<tr><td>Mapper v2 rows, recite to text first, then act</td><td class="num">91/92</td><td class="num">51/92</td></tr>
+<tr class="mid"><td>Whisper transcript</td><td class="num"><b>92/92</b></td><td class="num"><b>59/92</b></td></tr>
+</tbody></table></div>
+<p class="cap">Table 9: The 92 paired items; same back-end prompt and tools, only the user turn changes. The rows carry the request, but acting on them directly picks the wrong tool on 14 items, 9 of which fall back to search_flights. Reciting first is not an option for us, since it adds about 40 decoded tokens (about 1 s). With mapper v2 the rows carry about the same content (0.850 of words recovered vs. 0.855), but acting directly picks the right tool on 88 of 92 (v1 78), 3 short of reciting first (91): v2 has largely learned to act on the rows. Fully right calls stay at 51 vs. Whisper's 59; the rest of the gap is argument values, and codes are recited worse (0.63 vs. 0.72).</p>
+</div>
+<div id="v-zh" lang="zh">
+<header>
+  <h1>11/9 - 11/22 实验结果</h1>
+</header>
+
+
+<h2 id="zh-why-asr"><span class="n">1</span>漏测 "token + Streaming ASR"&nbsp;</h2>
+<p>在这个设定下，我们的 mapper 并不streaming asr 快</p>
+
+<div class="tw"><table>
+<thead><tr><th>System</th><th>Front end emits</th><th>Back end receives</th><th>Result back to the front end</th></tr></thead>
+<tbody>
+<tr><td>MoshiRAG (Kyutai, ICML 2026, <a href="https://arxiv.org/abs/2604.12928">2604.12928</a>)</td><td><code>&lt;ret&gt;</code></td><td>text from a 1B streaming ASR (about 0.5 s lag)</td><td>text, through a reference encoder</td></tr>
+<tr><td>NVIDIA (<a href="https://arxiv.org/abs/2609.19334">2609.19334</a>)</td><td><code>&lt;tc_bos&gt;</code></td><td>streaming ASR transcript</td><td>text</td></tr>
+<tr><td>SALMONN-duo (<a href="https://arxiv.org/abs/2609.34247">2609.34247</a>)</td><td>DELEGATE token</td><td>conversation snapshot (ASR transcript; gold transcript in evaluation)</td><td>text, inserted per time block</td></tr>
+<tr><td>Context Spanning (<a href="https://arxiv.org/abs/2609.33443">2609.33443</a>)</td><td><code>&lt;ret&gt;</code></td><td>text</td><td>text</td></tr>
+<tr class="mid"><td>Ours, text objective</td><td><code>spawn_thinking</code> + objective</td><td>the objective the front end wrote</td><td>text</td></tr>
+<tr><td>Ours, latent</td><td><code>spawn_thinking</code> (or the probe, earlier)</td><td>front-end KV rows through the mapper</td><td>text</td></tr></tbody></table></div><div class="setup">
+</div>
+
+<h2 id="zh-main"><span class="n">3</span>主对比：ASR、文字与 latent 交接</h2>
+<div class="tw"><table>
+<thead><tr><th>Handoff route (same front end, back end and tools)</th><th class="num">Back end starts</th><th class="num">First tool call</th><th class="num">Result delivered</th><th class="num">Strict pass</th><th class="num">vs. ASR (+/−, p)</th><th class="num">Tool F1</th><th class="num">Arg. acc.</th></tr></thead>
+<tbody>
+<tr><td>Token + ASR (Whisper large-v3-turbo at the trigger)</td><td class="num">5.69</td><td class="num">7.47</td><td class="num">10.0</td><td class="num"><b>42/92</b></td><td class="num">—</td><td class="num"><b>0.979</b></td><td class="num"><b>0.553</b></td></tr>
+<tr><td><span style="background-color: rgb(248, 236, 160);">Token + streaming ASR (Kyutai STT 1B, words emitted by the trigger), probe v2 trigger</span></td><td class="num"><b style="background-color: rgb(248, 236, 160);">1.22</b></td><td class="num"><span style="background-color: rgb(248, 236, 160);">5.69</span></td><td class="num"><b style="background-color: rgb(248, 236, 160);">7.58</b></td><td class="num"><span style="background-color: rgb(248, 236, 160);">39/92</span></td><td class="num"><span style="background-color: rgb(248, 236, 160);">+2/−5, 0.453</span></td><td class="num"><span style="background-color: rgb(248, 236, 160);">0.972</span></td><td class="num"><span style="background-color: rgb(248, 236, 160);">0.536</span></td></tr>
+<tr class="mid"><td>Reference: token + the benchmark's script of the user's words (not deployable)</td><td class="num">5.69</td><td class="num">6.96</td><td class="num">—</td><td class="num">36/92</td><td class="num">+2/−8, 0.109</td><td class="num">0.986</td><td class="num">0.469</td></tr>
+<tr><td>Text objective (written by the front end)</td><td class="num">7.45</td><td class="num">8.97</td><td class="num">12.0</td><td class="num">30/92</td><td class="num">+5/−17, 0.017</td><td class="num">0.960</td><td class="num">0.415</td></tr>
+<tr class="mid"><td>Latent rows, mapper, name trigger</td><td class="num">5.69</td><td class="num">7.02</td><td class="num">10.0</td><td class="num">40/92</td><td class="num">+4/−6, 0.754</td><td class="num">0.932</td><td class="num">0.525</td></tr>
+<tr><td><span style="background-color: rgb(249, 237, 164);">Latent rows, mapper, probe v2 trigger</span></td><td class="num"><span style="background-color: rgb(249, 237, 164);">1.24</span></td><td class="num"><b style="background-color: rgb(249, 237, 164);">5.63</b></td><td class="num"><b style="background-color: rgb(249, 237, 164);">7.58</b></td><td class="num"><span style="background-color: rgb(249, 237, 164);">40/92</span></td><td class="num"><span style="background-color: rgb(249, 237, 164);">+4/−6, 0.754</span></td><td class="num"><span style="background-color: rgb(249, 237, 164);">0.932</span></td><td class="num"><span style="background-color: rgb(249, 237, 164);">0.525</span></td></tr></tbody></table></div>
+
+<h2 id="zh-e3"><span class="n">6</span>E3. latent rows 比 ASR 差在哪</h2>
+<div class="tw"><table>
+<thead><tr><th></th><th class="num">Token + streaming ASR (probe v2)</th><th class="num">Latent rows, mapper v2 (probe v2)</th></tr></thead>
+<tbody>
+<tr><td>Items passed by this route only</td><td class="num">7</td><td class="num">8</td></tr>
+<tr><td>Items passed by both / by neither</td><td class="num" colspan="2">32 / 45</td></tr>
+<tr class="mid"><td>Expected calls never made</td><td class="num"><b>7/142</b></td><td class="num">13/142</td></tr>
+<tr><td>Items with calls that were not expected</td><td class="num"><b>1/92</b></td><td class="num">7/92</td></tr>
+<tr class="mid"><td>Wrong or missing argument, code values (K2, XYZ88)</td><td class="num">14/67</td><td class="num">14/67</td></tr>
+<tr><td>… numbers</td><td class="num"><b>4/61</b></td><td class="num">5/57</td></tr>
+<tr><td>… free text (names, cities, product words)</td><td class="num">24/108</td><td class="num"><b>22/103</b></td></tr>
+<tr><td>… dates</td><td class="num">13/13</td><td class="num">14/14</td></tr>
+<tr><td>… enums</td><td class="num"><b>8/9</b></td><td class="num">9/9</td></tr>
+</tbody></table></div>
+
+<h2 id="zh-e4"><span class="n">7</span>E4. 错误分析改进</h2><div>By category:</div>
+<div class="tw"><table>
+<thead><tr><th></th><th class="num">items</th><th class="num">Token + streaming ASR (probe v2)</th><th class="num">Latent rows, mapper v2 (probe v2)</th><th class="num">Latent rows, mapper v1 (probe v2)</th></tr></thead>
+<tbody>
+<tr><td>Request audio &lt; 15 s</td><td class="num">26</td><td class="num">14</td><td class="num">14</td><td class="num">13</td></tr>
+<tr><td>15–20 s</td><td class="num">33</td><td class="num">17</td><td class="num">17</td><td class="num">13</td></tr>
+<tr><td>≥ 20 s</td><td class="num">33</td><td class="num">8</td><td class="num">9</td><td class="num">6</td></tr>
+<tr class="mid"><td>1 expected call</td><td class="num">58</td><td class="num">29</td><td class="num">31</td><td class="num">27</td></tr>
+<tr><td>2 expected calls</td><td class="num">18</td><td class="num">8</td><td class="num">7</td><td class="num">5</td></tr>
+<tr><td>3 expected calls</td><td class="num">16</td><td class="num">2</td><td class="num">2</td><td class="num">0</td></tr>
+<tr class="mid"><td>All</td><td class="num">92</td><td class="num">39</td><td class="num">40</td><td class="num">32</td></tr></tbody></table></div>
+
+<p>v1 Training dataset:</p><div class="tw"><table>
+<thead><tr><th>Speech the mapper reads</th><th class="num">Requests</th><th class="num">Length, median (P90)</th><th class="num">2+ calls</th><th class="num">No call</th><th class="num">Codes (K2, XYZ88)</th><th class="num">Fillers (um, uh)</th><th class="num">Self-corrections</th></tr></thead>
+<tbody>
+<tr><td>Mapper v1: Hermes requests (English)</td><td class="num">1,214</td><td class="num">15 words (24)</td><td class="num">0%</td><td class="num">22%</td><td class="num">1%</td><td class="num">0%</td><td class="num">0%</td></tr>
+<tr><td>Mapper v1: Glaive requests (Chinese)</td><td class="num">336</td><td class="num">28 chars (50)</td><td class="num">0%</td><td class="num">35%</td><td class="num">0%</td><td class="num">0%</td><td class="num">0%</td></tr>
+<tr><td>Mapper v1: FineWeb sentences, LibriSpeech read speech</td><td class="num">3,000; ≤2,703</td><td class="num">not requests</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>
+<tr class="mid"><td>Mapper v2: DelegationSet train</td><td class="num">4,523</td><td class="num">20 words (28)</td><td class="num">33%</td><td class="num">0%</td><td class="num">23%</td><td class="num">12%</td><td class="num">6%</td></tr>
+<tr><td>Mapper v2: spelled-code items</td><td class="num">1,752</td><td class="num">20 words (28)</td><td class="num">40%</td><td class="num">0%</td><td class="num">88%</td><td class="num">12%</td><td class="num">6%</td></tr>
+<tr class="mid"><td>FD-Bench v3, 92 paired items</td><td class="num">92</td><td class="num">54 words (72); 18 s</td><td class="num">37%</td><td class="num">0%</td><td class="num">28%</td><td class="num">99%</td><td class="num">38%</td></tr></tbody></table></div>
+<div class="tw">对 mapper v1 做了错误分析：它落后的地方集中在长请求和多任务请求上，主要是漏调或调错工具，参数值本身差得不多。v1 的训练语音是把 Hermes、Glaive 的函数调用请求和 FineWeb、LibriSpeech 的文字用 TTS 读出来的，<span style="font-weight: bold; color: rgb(179, 36, 25);">大多是短的干净的单句请求，一句对应一个调用，没有多步任务</span>。FD-Bench v3 有许多不流利的语句或者语气词也会收到影响，但不是主要的。</div><div class="tw">Final performance:<br><table>
+<thead><tr><th>Back end's user turn</th><th class="num">First call: right tool</th><th class="num">First call: fully right</th></tr></thead>
+<tbody>
+<tr><td>Mapper v1 rows, act directly</td><td class="num">78/92</td><td class="num">45/92</td></tr>
+<tr><td>Mapper v1 rows, recite to text first, then act</td><td class="num"><b>92/92</b></td><td class="num">53/92</td></tr>
+<tr class="mid"><td>Mapper v2 rows, act directly</td><td class="num">88/92</td><td class="num">51/92</td></tr>
+<tr><td>Mapper v2 rows, recite to text first, then act</td><td class="num">91/92</td><td class="num">51/92</td></tr>
+<tr class="mid"><td>Whisper transcript</td><td class="num"><b>92/92</b></td><td class="num"><b>59/92</b></td></tr>
+</tbody></table></div><p></p><p dir="ltr"></p><p></p><p dir="ltr">先复述一遍，工具就全选对了。问题出在 Qwen 直接读 rows 时，没把内容当成"用户的请求"去行动，错的时候常常退回去调 search_flights。换成 mapper v2 后，rows 里的内容和 v1 差不多（复述找回 0.850 对 0.855 的词），但直接调用时工具选对 88/92（v1 78/92），和先复述的 91/92 只差 3 条：v2 基本学会了把内容当成请求。完全对仍是 51 对 Whisper 59，剩下的差距在参数值，编号复述得更差（0.63 对 0.72）。</p>
+
+<h2 id="zh-e5"><span class="n">9</span>E5. 谁来判断要不要委派</h2>
+<div class="tw"><table>
+<thead>
+<tr><th rowspan="2">Decider</th><th rowspan="2">reads</th><th class="grp" colspan="3">DelegationSet test</th><th class="grp" colspan="2">FD-Bench v3</th></tr>
+<tr><th class="num">orig (2-3 tools)</th><th class="num">none (0 tool)</th><th class="num">flip (remove reuqired tools)</th><th class="num">split2 (10 fast + 2 slow)</th><th class="num">split (5 fast + 7 slow)</th></tr>
+</thead>
+<tbody>
+<tr><td>Front end only</td><td>audio</td>
+  <td class="num">574/695<span class="s">164/262 · 23/433</span></td><td class="num">538/656<span class="s">407/485 · 40/171</span></td><td class="num">430/485<span class="s">169/223 · 1/262</span></td>
+  <td class="num">82/100<span class="s">45/60 · 3/40</span></td><td class="num">89/100<span class="s">6/16 · 1/84</span></td></tr>
+<tr><td>Probe v2, front-end hidden states, parallel check</td><td>front-end state</td>
+  <td class="num">–</td><td class="num">–</td><td class="num">–</td>
+  <td class="num">83/100<span class="s">45/60 · 2/40</span></td><td class="num">–</td></tr>
+<tr><td>Probe v2, gold labels, check at 1st token</td><td>front-end state</td>
+  <td class="num">632/695<span class="s">211/262 · 12/433</span></td><td class="num">540/655<span class="s">400/484 · 31/171</span></td><td class="num">435/484<span class="s">173/222 · <b>0/262</b></span></td>
+  <td class="num">–</td><td class="num">–</td></tr>
+<tr class="mid"><td>Qwen3-14B, zero-shot</td><td>transcript</td>
+  <td class="num">581/695<span class="s">242/262 · 94/433</span></td><td class="num">478/656<span class="s">471/485 · 164/171</span></td><td class="num">346/485<span class="s">174/223 · 90/262</span></td>
+  <td class="num"><b>96/100</b><span class="s">56/60 · 0/40</span></td><td class="num"><b>95/100</b><span class="s">15/16 · 4/84</span></td></tr>
+<tr><td></td><td>Whisper</td>
+  <td class="num">–</td><td class="num">–</td><td class="num">–</td>
+  <td class="num"><b>89/92</b><span class="s">52/55 · 0/37</span></td><td class="num"><b>88/92</b><span class="s">12/14 · 2/78</span></td></tr>
+<tr class="mid"><td>Router, Qwen3-1.7B trained on gold</td><td>transcript</td>
+  <td class="num"><b>643/695</b><span class="s">235/262 · 25/433</span></td><td class="num"><b>631/695</b><span class="s">455/485 · 34/210</span></td><td class="num"><b>663/695</b><span class="s">195/223 · 4/472</span></td>
+  <td class="num">76/100<span class="s">43/60 · 7/40</span></td><td class="num">76/100<span class="s">4/16 · 12/84</span></td></tr>
+<tr><td></td><td>Whisper</td>
+  <td class="num">–</td><td class="num">–</td><td class="num">–</td>
+  <td class="num">67/92<span class="s">39/55 · 9/37</span></td><td class="num">72/92<span class="s">4/14 · 10/78</span></td></tr></tbody></table></div>
+
+<p><span class="n">使用 probe 可以加速委派时间点并且不掉准确率，对于一些比较难判断的可以并行检测 hidden states，达到阈值就委派</span></p><p><span class="n">大模型判断能力更强，如果接上 streaming asr 比 probe 快 0.6s，但是需要多部署 asr 模型和大模型，并且如果复用后端模型可能会</span>和后台正在做的任务抢 GPU，用户说话多的时候负载会上去</p><p>小模型能力不太行</p><h2 id="zh-e6"><span class="n">10</span>E6. 提前启动：probe v2 与旧 probe</h2>
+<div class="tw"><table>
+<thead>
+<tr><th rowspan="2">Probe</th><th class="grp" colspan="4">split2 front end (100 items, 60 to delegate)</th><th class="grp" colspan="2">Delegate-only front end (100 items)</th></tr>
+<tr><th class="num">AUC</th><th class="num">recall</th><th class="num">false fires</th><th class="num">time saved</th><th class="num">recall</th><th class="num">time saved</th></tr>
+</thead>
+<tbody>
+<tr><td>Old probe (layer 27, first check only)</td><td class="num">0.916</td><td class="num">30/60</td><td class="num">2/40</td><td class="num">2.35 s</td><td class="num">54/100</td><td class="num">2.41 s</td></tr>
+<tr><td>Probe v2 (layer 27, up to 3 checks before a tool call opens)</td><td class="num"><b>0.939</b></td><td class="num"><b>45/60</b></td><td class="num">2/40</td><td class="num"><b>3.38 s</b></td><td class="num"><b>91/100</b></td><td class="num"><b>3.62 s</b></td></tr></tbody></table></div>
+
+<h2 id="zh-rw"><span class="n">11</span>相关工作：Local or Escalate?</h2>
+<p><a href="https://arxiv.org/abs/2611.01639">arXiv 2611.01639</a>，ICLR 2027 在审（<a href="https://openreview.net/forum?id=rQPUpZcA1B">OpenReview</a>）。目标是不重新训练全双工模型，就让它在难题上借用更强的模型。前端同样是 MiniCPM-o 4.5 全双工，在模型开口时用第 22 层隐藏状态上的线性 probe 判断本地答案会不会错；会错就先播一句"稍等"，把语音转写交给 GPT-5.5，再由前端念出答案。</p>
+<p>RE（三位审稿人都给 2 分，weak reject）。审稿人问了、作者没有正面回答的问题：</p>
+<ul>
+<li><b>延迟</b>：sQYg 问能不能比 ASR→LLM→TTS 级联端到端更快。作者补的实验里级联第一个回答快 0.70 秒（95% CI [−1.14, −0.27]），作者没有解释，转而强调交互能力和少调一半专家；sQYg 看完维持原分。</li>
+<li><b>多步推理错误</b>：probe 在这类错误上 AUC 0.47，接近随机。作者只说这类错误只占 7.3%，没有改进检测。</li>
+<li><b>阈值稳定性</b>：换数据集后调用专家的比例从 21% 到 63%，作者只报了 AUC，没说阈值怎么定。</li>
+<li><b>第 22 层</b>：作者补的语音对比里，最后一层的路由准确率反而略高（68.13% 对 67.60%），选第 22 层的理由只是早 9.9 毫秒拿到特征。</li>
+<li><b>真实对话里的好处</b>：用户研究仍然只有 13 人、16 组任务，没有扩大；等待和打断对体验的影响没有单独测。</li>
+</ul>
+
+</div>
+</div>
+
+<script>
+(function () {
+  var en = document.getElementById('v-en'), zh = document.getElementById('v-zh'), btn = document.getElementById('langbtn');
+  function show(lang) {
+    var isZh = lang === 'zh';
+    zh.hidden = !isZh; en.hidden = isZh;
+    btn.textContent = isZh ? 'English' : '中文';
+    btn.setAttribute('aria-label', isZh ? 'Switch to English' : '切换到中文');
+    document.documentElement.lang = isZh ? 'zh' : 'en';
+    try { localStorage.setItem('fdlc-lang', lang); } catch (e) {}
+  }
+  btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  btn.addEventListener('click', function () { show(zh.hidden ? 'zh' : 'en'); });
+  window.addEventListener('hashchange', function () { if (location.hash === '#zh' || location.hash === '#en') show(location.hash.slice(1)); });
+  var start = 'en';
+  if (location.hash === '#zh' || location.hash === '#en') start = location.hash.slice(1);
+  else { try { start = localStorage.getItem('fdlc-lang') || 'en'; } catch (e) {} }
+  show(start);
+
+  // Always-on editing for people who can edit this artifact: the report body is editable, the toolbar formats the
+  // selection, and every pause of 2 s saves the page as a new version (files form, so this view keeps running).
+  // The saved page is rebuilt from fixed parts (title, fonts, style, toolbar, this script) plus the edited body.
+  var page = document.getElementById('page'), bar = document.getElementById('bar'), status = document.getElementById('tstatus');
+  var SCRIPT = document.currentScript ? document.currentScript.textContent : null;
+  var STYLE = document.getElementById('page-style').textContent;
+  var BAR = document.getElementById('bar-src').textContent;
+  var art = null, timer = null, saving = false, dirty = false, filesForm = true, range = null;
+  function say(t) { status.textContent = t || ''; }
+  function hhmm() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+  function body() {
+    var c = page.cloneNode(true);
+    ['v-en', 'v-zh'].forEach(function (id) { var v = c.querySelector('#' + id); if (v) v.removeAttribute('hidden'); });
+    c.removeAttribute('contenteditable'); c.removeAttribute('spellcheck');
+    c.querySelectorAll('script,style,iframe,object,embed,link,meta').forEach(function (e) { e.remove(); });
+    c.querySelectorAll('*').forEach(function (e) {
+      e.removeAttribute('contenteditable'); e.removeAttribute('spellcheck');
+      Array.prototype.slice.call(e.attributes).forEach(function (a) {
+        if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) e.removeAttribute(a.name);
+      });
+    });
+    return c.innerHTML;
+  }
+  function reset() { var h = document.head.querySelector('style'); return h ? h.textContent : ''; }
+  function documentHtml() {
+    return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">' +
+      '<style>' + reset() + '</style></head><body>' +
+      '<title>FDLC Handoff Results</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' +
+      '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+SC:wght@400;700&family=JetBrains+Mono:wght@400&display=swap">\n' +
+      '<style id="page-style">' + STYLE + '</style>\n\n' +
+      '<script type="text/plain" id="bar-src">' + BAR + '<\/script>\n' + BAR + '\n' +
+      '<div class="page" id="page">' + body() + '</div>\n\n<script>' + SCRIPT + '<\/script></body></html>';
+  }
+
+  function save() {
+    timer = null;
+    if (!art || !SCRIPT || !dirty) return;
+    if (saving) { timer = setTimeout(save, 1000); return; }
+    saving = true; dirty = false; say('保存中…');
+    var html = documentHtml();
+    var p = filesForm ? art.publish({ 'index.html': { content: html, contentType: 'text/html' } }) : art.publish(html);
+    p.then(function () {
+      saving = false; say(dirty ? '有未保存的修改' : '已保存 ' + hhmm());
+      if (dirty && !timer) timer = setTimeout(save, 2000);
+    }, fail);
+  }
+  function readOnly(msg) {
+    if (timer) clearTimeout(timer);
+    page.removeAttribute('contenteditable'); bar.classList.remove('on'); say(msg || '');
+  }
+  function fail(e) {
+    var code = e && e.code;
+    saving = false;
+    if (code === 'conflict') { say('别处保存了更新的版本，正在载入'); return; }
+    if (code === 'not_writer' || code === 'not_granted' || code === 'not_declared') { readOnly('只读'); return; }
+    if (filesForm && (code === 'capability_disabled' || code === 'capability_removed' || code === 'invalid_content' || code === 'transform_error')) {
+      filesForm = false; dirty = true; say('改为整页保存'); timer = setTimeout(save, 500); return;  // reloads this view
+    }
+    if (!filesForm && (code === 'capability_disabled' || code === 'capability_removed')) { readOnly('这里不能保存'); return; }
+    dirty = true; say('没存上（' + (code || 'error') + '），稍后重试');
+    if (!timer) timer = setTimeout(save, 5000);
+  }
+  function changed() { dirty = true; say('有未保存的修改'); if (timer) clearTimeout(timer); timer = setTimeout(save, 2000); }
+  page.addEventListener('input', function () { if (page.isContentEditable) changed(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && dirty && !saving) { if (timer) clearTimeout(timer); save(); } });
+
+  // Formatting: keep the selection inside the page while toolbar controls take focus.
+  document.addEventListener('selectionchange', function () {
+    var s = window.getSelection();
+    if (s.rangeCount && page.contains(s.getRangeAt(0).commonAncestorContainer)) range = s.getRangeAt(0).cloneRange();
+  });
+  function restore() { if (!range) return false; page.focus({ preventScroll: true }); var s = window.getSelection(); s.removeAllRanges(); s.addRange(range); return true; }
+  function cmd(name, value) { if (!restore()) return; document.execCommand('styleWithCSS', false, name !== 'formatBlock'); document.execCommand(name, false, value); changed(); }
+  function cellRow() { if (!restore()) return null; var n = window.getSelection().anchorNode; n = n && (n.nodeType === 1 ? n : n.parentNode); return n && n.closest ? n.closest('tr') : null; }
+  bar.querySelectorAll('button[data-cmd]').forEach(function (b) {
+    b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    b.addEventListener('click', function () { cmd(b.dataset.cmd, b.dataset.val); });
+  });
+  bar.querySelectorAll('select[data-cmd]').forEach(function (s) {
+    s.addEventListener('change', function () { if (s.value) cmd(s.dataset.cmd, s.value); s.selectedIndex = 0; });
+  });
+  bar.querySelectorAll('input[type=color][data-cmd]').forEach(function (c) { c.addEventListener('input', function () { cmd(c.dataset.cmd, c.value); }); });
+  var rowAdd = document.getElementById('rowadd'), rowDel = document.getElementById('rowdel');
+  [rowAdd, rowDel].forEach(function (b) { b.addEventListener('mousedown', function (e) { e.preventDefault(); }); });
+  rowAdd.addEventListener('click', function () {
+    var tr = cellRow(); if (!tr) { say('先把光标放进表格的某一行'); return; }
+    var n = tr.cloneNode(true);
+    n.querySelectorAll('td,th').forEach(function (td) { td.innerHTML = '<br>'; });
+    n.classList.remove('mid'); tr.parentNode.insertBefore(n, tr.nextSibling); changed();
+  });
+  rowDel.addEventListener('click', function () {
+    var tr = cellRow(); if (!tr) { say('先把光标放进表格的某一行'); return; }
+    if (tr.parentNode.rows.length < 2) { say('表格至少要留一行'); return; }
+    tr.remove(); range = null; changed();
+  });
+
+  if (window.claude && window.claude.use) {
+    window.claude.use('artifact').then(function (a) {
+      if (!a || !SCRIPT) return;
+      art = a; page.setAttribute('contenteditable', 'true'); page.setAttribute('spellcheck', 'false'); bar.classList.add('on');
+    }, function () {});
+  }
+})();
+</script>

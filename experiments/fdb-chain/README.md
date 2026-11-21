@@ -125,3 +125,36 @@ python experiments/fdb-chain/score_chain.py --fdb-v3-dir <Full-Duplex-Bench/v3> 
     --judge-url http://127.0.0.1:8200/v1 --resolve-refs \
     --count-as-pass experiments/fdb-chain/report/benchmark_errors.json results/*.jsonl
 ```
+
+## Latent handoff in the live full-duplex loop (FDLC, 2026-11)
+
+The MiniCPM-o 4.5 + `ft_short` frontend runs FD-Bench v3 in real time (1 s units). At the handoff, the backend
+(Qwen3-14B on vLLM with Matthew's KV connector) receives one of: the frontend's mapped KV rows (latent), a Whisper
+transcript, a streaming Kyutai STT 1B transcript, the benchmark script, or the frontend's written objective. The
+backend starts at the `spawn_thinking` name or, earlier, when the delegation probe fires. Full tables:
+`report/fdlc-handoff-results.html`.
+
+Table M (92 items every route handed off; seconds after the user stops speaking, medians):
+
+| Route | Back end starts | First tool call | Result delivered | Strict pass |
+| --- | --- | --- | --- | --- |
+| Token + Whisper ASR (name trigger) | 5.69 | 7.47 | 10.0 | 42/92 |
+| Token + streaming ASR (probe v2 trigger) | 1.22 | 5.69 | 7.58 | 39/92 |
+| Text objective written by the frontend | 7.45 | 8.97 | 12.0 | 30/92 |
+| Latent rows, mapper v2 (name trigger) | 5.69 | 7.02 | 10.0 | 40/92 |
+| Latent rows, mapper v2 (probe v2 trigger) | 1.24 | 5.63 | 7.58 | 40/92 |
+| Latent rows, mapper v1 kd-r32-ftd-s1 (probe v2 trigger) | 1.24 | 5.62 | 7.62 | 32/92 |
+
+| File | Purpose |
+| --- | --- |
+| `fdb_latent_vllm.py` | The live loop: frontend, rows, mapper, connector backend; `--cond rows/asr/text`, `--live name/probe` |
+| `fdb_stream_asr.py` | `--cond asr` with streaming Kyutai transcripts (words emitted by the handoff moment) |
+| `fdb_gold_text.py` | `--cond asr` with the benchmark's script of the user's words (reference) |
+| `speechfc_latent_vllm.py` | The same loop on BFCL-Single (SpeechFCEval), with its scorer |
+| `fdb_latent.py`, `fdb_duplex.py` | The transformers-backend loop and the plain duplex loop it builds on |
+| `mood_latent_vllm.py`, `stress_latent_vllm.py` | Whether mood (CREMA-D) and stress (StressTest) reach Qwen through the rows |
+| `patch_*.py` | One-off edits applied to the loop on the server (kept for provenance) |
+| `runs/` | The shell scripts each run was launched with (server paths, GPU layout) |
+| `probe/` | Scoring and analysis: `score_all.py` (paired table and sign tests), `row_m.py`, `route_errors*.py` (error analysis), `probe_v2*.py` and `PROTOCOL-probe-v2.md` (the frozen delegation probe), `router_zeroshot.py`, `return_split.py` and `bench_return.py` (return-path timing), `train_stats.py` (what each mapper was trained on) |
+
+Mapper training is in `../mapper-ft/`. Raw run logs, rows and checkpoints stay on the servers.
