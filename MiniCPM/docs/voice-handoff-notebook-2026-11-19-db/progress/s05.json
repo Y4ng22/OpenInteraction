@@ -1,0 +1,8 @@
+{
+  "note": "LoRA 10.5 GB per card, QLoRA 11.5 GB",
+  "order": 5,
+  "phase": "Prepare",
+  "status": "done",
+  "title": "Smoke test on Fun-Audio-Chat",
+  "updated": "2026-10-31T18:20:00Z"
+}

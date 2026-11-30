@@ -1,0 +1,27 @@
+{
+  "ft_short": {
+    "context": "201/219",
+    "short_all": "120/138",
+    "short_ask": "37/38",
+    "short_call": "36/36",
+    "short_chat": "33/40",
+    "short_handoff": "14/24",
+    "short_silent": "1/138",
+    "single": "419/476",
+    "unf_listen": "73/78",
+    "unf_right": "71/78"
+  },
+  "lc_1": {
+    "context": "199/219",
+    "short_all": "66/138",
+    "short_ask": "14/38",
+    "short_call": "23/36",
+    "short_chat": "28/40",
+    "short_handoff": "1/24",
+    "short_silent": "55/138",
+    "single": "424/476",
+    "unf_listen": "78/78",
+    "unf_right": "66/78"
+  },
+  "updated": "2026-10-31T23:39:10Z"
+}

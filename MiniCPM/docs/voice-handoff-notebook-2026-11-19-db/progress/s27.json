@@ -1,0 +1,9 @@
+{
+  "note": "3,845 sequences. Dev loss 0.394 → 0.401",
+  "order": 22,
+  "pct": 100,
+  "phase": "Short requests",
+  "status": "done",
+  "title": "Fine-tune the 100% model",
+  "updated": "2026-10-31T20:39:00Z"
+}

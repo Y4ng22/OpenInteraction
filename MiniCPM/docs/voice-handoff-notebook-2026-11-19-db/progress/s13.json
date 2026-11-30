@@ -1,0 +1,8 @@
+{
+  "note": "Dev loss 1.57 → 0.460, 0.431, 0.414, 0.399",
+  "order": 14,
+  "phase": "Train",
+  "status": "done",
+  "title": "LoRA learning curve",
+  "updated": "2026-10-31T18:20:00Z"
+}

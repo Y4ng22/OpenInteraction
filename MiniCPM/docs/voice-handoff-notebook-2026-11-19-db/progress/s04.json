@@ -1,0 +1,8 @@
+{
+  "note": "torch 2.8, transformers 4.52.3, PEFT 0.17.1",
+  "order": 4,
+  "phase": "Prepare",
+  "status": "done",
+  "title": "Training environment",
+  "updated": "2026-10-31T18:20:00Z"
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frontend Section Preview</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1f22;--muted:#6b6f76;--line:#d9d6cf;--accent:#2b5c8a;--zh:#f2efe8}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e6e6e3;--muted:#9a9ea5;--line:#33363b;--accent:#8fb6dd;--zh:#1f2226}}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 "Charter","Georgia",serif;margin:0;padding:24px max(16px,4vw) 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.lead{color:var(--muted);font:13px/1.5 system-ui,sans-serif;margin-bottom:18px}
+.p{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:0 0 14px}
+.p>div{min-width:0}.zh{background:var(--zh);padding:8px 12px;border-radius:6px;font-family:"PingFang SC","Noto Sans SC",system-ui,sans-serif;font-size:14px}
+.en{padding:8px 0}
+@media (max-width:760px){.p{grid-template-columns:1fr;gap:6px}}
+b{color:var(--accent)}
+ul{margin:4px 0 0;padding-left:20px}li{margin:3px 0}
+.tw{overflow-x:auto;margin:6px 0 18px}
+table{border-collapse:collapse;border-top:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg);font:13.5px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+th,td{padding:4px 12px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+thead th{border-bottom:.8px solid var(--fg)}tr.mid td{border-top:.8px solid var(--fg)}
+.cap{font:12.5px/1.5 system-ui,sans-serif;color:var(--muted);margin:6px 0 0;max-width:900px}
+.note{font:13px/1.5 system-ui,sans-serif;background:var(--zh);border-left:3px solid var(--accent);padding:8px 12px;margin:22px 0}
+</style></head><body>
+<h1>Harness and post-trained frontend</h1>
+<div class="lead">Shortened version for the 6-page limit, same text as sections/xinzhuo-frontend.tex in Overleaf (2026-11-11). Left: English. Right: Chinese. 6 页压缩版，与 Overleaf 一致。左边英文，右边中文。Related Work 删掉后，这部分在 PDF 里是 3.1–3.4。</div>
+
+<h2>3.1 Post-trained frontend · 后训练的前台</h2>
+<div class="p"><div class="en">The released MiniCPM-o 4.5 made no tool call in full-duplex mode, and its duplex decoder blocks 6,965 tokens, which include the newline and the brackets of a tool call. Thus, we post-trained the frontend to call tools and to hand off in full duplex.</div>
+<div class="zh">发布版 MiniCPM-o 4.5 在全双工模式下从不调用工具，而且它的双工解码器屏蔽了 6,965 个 token，包括换行和工具调用要用的括号。所以我们对前台做了后训练，让它在全双工下能调工具、能交接。</div></div>
+
+<div class="p"><div class="en"><b>Terms.</b> The frontend reads the audio in one-second <i>duplex units</i>, in each of which it listens or speaks a few tokens. It calls <i>fast tools</i> (0.5 s or less) itself; only the backend calls slow tools. To hand off, the frontend calls spawn_thinking with one argument, the <i>objective</i>: one sentence that tells the backend what the user wants, with every value that the user said. In the BFCL runs, the frontend prompt holds 2 to 9 <i>decoy</i> fast tools, but never the tools of the item, so the frontend must hand off. ft_short is our final frontend (a LoRA adapter).</div>
+<div class="zh"><b>术语。</b>前台按每秒一个“双工单元”读音频，每个单元里要么听，要么说几个 token。快工具（0.5 秒以内）由前台自己调，慢工具只有后台能调。交接时，前台调用 spawn_thinking，只带一个参数 objective：一句话说明用户要什么，带上用户说过的所有值。BFCL 测试里，前台提示放 2–9 个干扰快工具，但从不放该题的工具，所以前台必须交接。ft_short 是最终的前台（一个 LoRA adapter）。</div></div>
+
+<div class="p"><div class="en"><b>Data.</b> Each sample has one correct action for the user's last turn: call a fast tool, hand off, ask for a missing value, chat, or call a fast tool and hand off the rest. The 14,168 tools come from ToolACE and When2Call. Qwen3-14B labels each tool fast or slow. The tools of six domains are only in the dev and test splits. An LLM wrote each sample individually. An automatic checker and four fix rounds make sure that every value is one that the user said and can say aloud, and that the user can answer every question. In a review of 280 stratified samples, the action was correct on 97.5%. The set has 14,017 samples (train 12,632, dev 690, test 695). Kokoro speaks the user turns with 18 voices. To keep its other duplex behavior (listen through pauses, stop at a cut-in, chat), we also train on 3,229 conversations of the released frontend with scripted DailyDialog users, in its own duplex loop (self-distillation).</div>
+<div class="zh"><b>数据。</b>每条样本对用户最后一句只有一个正确动作：调快工具、交接、追问缺的值、闲聊，或者先调快工具再把其余部分交接出去。14,168 个工具来自 ToolACE 和 When2Call，由 Qwen3-14B 标出快或慢。六个领域的工具只出现在 dev 和 test 里。每条样本由 LLM 单独编写。自动检查和四轮修正保证：调用里的每个值都是用户说过、也能念出来的词，每个追问用户都答得上来。分层抽查 280 条，动作正确率 97.5%。共 14,017 条（train 12,632 / dev 690 / test 695）。用户的话由 Kokoro 用 18 种声音合成。为保住其他双工行为（停顿时继续听、被打断时停下、闲聊），我们还用发布版前台在自己的双工循环里和按 DailyDialog 脚本说话的用户的 3,229 段对话来训练（自蒸馏）。</div></div>
+
+<div class="p"><div class="en"><b>Training and results.</b> We train LoRA adapters (rank 16) on the language model, with all the data (dev loss 0.399, against 1.57 before training). Because this first adapter did not reply to short requests, ft_short continues on 1,668 new short or paused requests and 15% of the old data. In the real duplex loop (table below), the frontend takes the correct action on 89% of the test items, whose tools are never in training, against 16% before training. ft_short also replies to almost all short requests, but it continues to speak after a cut-in more frequently.</div>
+<div class="zh"><b>训练与结果。</b>在语言模型上用全部数据训练 LoRA（rank 16），dev loss 从训练前的 1.57 降到 0.399。第一版 adapter 遇到短请求不开口，所以 ft_short 在它基础上继续训练，用 1,668 条新写的短请求或中途停顿的请求，加 15% 的旧数据。在真实双工循环里（见下表），测试题的工具都没在训练中出现过，前台动作正确率 89%，训练前是 16%。ft_short 对短请求几乎都会回复，代价是被打断后继续说的情况变多。</div></div>
+
+<div class="tw"><table><thead><tr><th>(%)</th><th>Released 发布版</th><th>First 第一版</th><th>ft_short</th></tr></thead><tbody>
+<tr><td>Correct action 动作正确</td><td>16.0</td><td><b>89.6</b></td><td>89.2</td></tr>
+<tr><td>Tool call exactly correct 工具调用完全正确</td><td>–</td><td><b>74.1</b></td><td>73.9</td></tr>
+<tr><td>Short requests, correct action 短请求动作正确</td><td>–</td><td>47.8</td><td><b>87.0</b></td></tr>
+<tr><td>Short requests, no reply ↓ 短请求不回复</td><td>–</td><td>39.9</td><td><b>0.7</b></td></tr>
+<tr><td>Talks 3 s after a cut-in ↓ 被打断 3 秒后仍在说</td><td><b>13.5</b></td><td>18.3</td><td>21.2</td></tr>
+<tr><td>General behavior check 通用行为检查</td><td><b>93.3</b></td><td><b>93.3</b></td><td>92.3</td></tr>
+</tbody></table><p class="cap">Post-trained frontend, real duplex loop, 695 test items. Short: 3 s or less. Behavior check: 300 DailyDialog conversations. ↓: lower is better. ／ 后训练前台，真实双工循环，695 条测试。短请求：3 秒以内。行为检查：300 段 DailyDialog 对话。↓ 越低越好。</p></div>
+
+<h2>3.2 An earlier handoff decision · 更早做出交接决定</h2>
+<div class="p"><div class="en">The frontend writes its spawn_thinking call after its acknowledgment, a median of 22 tokens (4 s) after the reply starts. A linear probe on the hidden state of ft_short at the first token of the reply shows the decision before this. We fit it on 648 replies to dev items and test it on 651 replies to test items. The label is the action that the frontend then took. At layer 27, the AUC is 0.97, and a three-way classifier (hand off, own tool, talk) is correct on 90%, against 40% for the majority class.</div>
+<div class="zh">前台要先说完确认语才写出 spawn_thinking，从开口算起中位数 22 个 token（约 4 秒）。在 ft_short 回复第一个 token 的隐状态上训练线性探针，能更早读出这个决定。用 648 条 dev 题的回复训练，在 651 条 test 题的回复上测试，标签是前台之后实际做的动作。第 27 层 AUC 0.97；三分类（交接 / 自己调工具 / 说话）准确率 90%，只猜最多的那类是 40%。</div></div>
+
+<div class="p"><div class="en"><b>Probe trigger.</b> When the probe fires, the backend starts a speculative run. The harness releases its result only if the frontend then calls spawn_thinking, and discards it if not, so a false fire costs only backend time. The frontend does not change. If the probe does not fire, the backend starts at the call name.</div>
+<div class="zh"><b>探针触发。</b>探针一触发，后台就先跑一个预判任务。前台随后真的调用 spawn_thinking，harness 才放出结果；没调用就丢掉，所以误触发只浪费后台算力。前台本身不改。探针没触发时，后台在前台写出调用名时启动。</div></div>
+
+<div class="p"><div class="en"><b>Live test.</b> On FD-Bench v3 in real time, with the latent route of Section 3.6, the backend starts 1.3 s after the request ends, against 5.7 s at the call name and 7.5 s for the objective route (table below). The task is complete 3.4 s sooner than with the objective route (mean paired difference), and the pass counts differ by at most 3 items. The probe fired on 54 of the 92 handoffs and on 3 of the 93 other items. The lower tool F1 of the latent routes comes from the mapped rows, not from the probe.</div>
+<div class="zh"><b>实时测试。</b>在 FD-Bench v3 上实时运行，交接走 3.6 节的 latent 通路。后台在用户说完后 1.3 秒启动；等调用名再启动是 5.7 秒，objective 文字通路是 7.5 秒（见下表）。任务完成比 objective 通路平均早 3.4 秒（逐题配对差），三条通路通过数最多差 3 题。92 次交接中探针触发 54 次；93 条不该交接的题上误触发 3 次。latent 通路工具 F1 偏低，原因在映射后的 KV，和探针无关。</div></div>
+
+<div class="tw"><table><thead><tr><th>Backend starts at 后台启动时机</th><th>Start 启动 (s)</th><th>Done 完成 (s)</th><th>Judge 裁判</th><th>Exact 精确</th><th>Tool F1</th></tr></thead><tbody>
+<tr><td>complete call (objective) 完整调用（文字）</td><td>7.5</td><td>19</td><td><b>56</b></td><td>40</td><td><b>0.88</b></td></tr>
+<tr><td>call name (latent) 调用名（latent）</td><td>5.7</td><td>17</td><td>53</td><td>41</td><td>0.78</td></tr>
+<tr><td>probe fire (latent) 探针触发（latent）</td><td><b>1.3</b></td><td><b>14</b></td><td>54</td><td><b>42</b></td><td>0.78</td></tr>
+</tbody></table><p class="cap">Live FD-Bench v3, 92 handoffs. Start, Done: median seconds after the request ends. Judge, Exact: items passed of 100 (LLM judge; exact values). ／ FD-Bench v3 实时测试。启动、完成：92 次交接中从用户说完算起的秒数中位数。裁判、精确：100 题中的通过数（Qwen3-14B 上的 LLM 裁判；按值精确匹配）。</p></div>
+
+<h2>3.3 Harness</h2>
+<div class="p"><div class="en">We build on OpenInteraction. Each task has an identity, an acknowledgment, progress events and a queued result, and the user can redirect or cancel it. We added: recovery of the task identity when the user speaks during the acknowledgment; announcements that wait for 1 s of user silence; the transport (not yet the latent itself) for a latent return path; and spoken end-to-end tests. Our FD-Bench loop feeds one second of audio each second and inserts a backend result at the next unit boundary.</div>
+<div class="zh">我们在 OpenInteraction 基础上开发。每个任务有 ID、一句确认、进度事件和排队的结果，用户可以改向或取消。我们新增了：用户在确认语期间插话时能找回任务 ID；播报等用户安静 1 秒再说；latent 回传通路的传输层（latent 本身还没做）；语音端到端测试。我们的 FD-Bench 循环每秒送入一秒音频，后台结果在下一个单元边界插入。</div></div>
+
+<h2>3.4 Tone · 语气</h2>
+<div class="p"><div class="en">A text objective cannot carry tone. Probes on the frontend's KV rows read the emotion (CREMA-D, six classes) at 0.73 and the stressed word (StressTest) at 0.99, against 0.51 and 0.68 from acoustic features, 0.18 and 0.36 from text, and 0.17 and 0.19 by chance. But the frontend does not use these cues. When we ask how the speaker sounds, it is correct on 0.18 to 0.21. It selects the meaning of a stressed sentence on 57.3% (chance 50%), against 67.9% from text with the stressed word marked. Through the current mapper, the backend gets the emotion correct on 0.27. RQ2 will test whether these cues change the correct action (Section 6).</div>
+<div class="zh">文字 objective 传不了语气。在前台 KV 上训练探针，情绪（CREMA-D，六类）读到 0.73，重读词（StressTest）读到 0.99；声学特征分别是 0.51 和 0.68，纯文字 0.18 和 0.36，随机 0.17 和 0.19。但前台自己不用这些信息：问它说话人听起来怎样，只答对 0.18–0.21；判断重读句的意思答对 57.3%（随机 50%），给它标出重读词的文字时是 67.9%。经过现在的映射器，后台读情绪只有 0.27。这些线索会不会改变正确动作，由 RQ2 去测（第 6 节）。</div></div>
+</body></html>

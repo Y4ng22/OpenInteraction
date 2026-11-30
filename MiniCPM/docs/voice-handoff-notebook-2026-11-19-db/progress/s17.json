@@ -1,0 +1,8 @@
+{
+  "note": "2 bugs: context not played, 8 s window",
+  "order": 15,
+  "phase": "Test",
+  "status": "done",
+  "title": "Fix the duplex test",
+  "updated": "2026-10-31T18:20:00Z"
+}

@@ -1,0 +1,292 @@
+<title>Voice Handoff Progress</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#fbfaf7; --fg:#1d1d1b; --muted:#6b6a64; --line:#e3e0d8; --card:#ffffff;
+  --accent:#2f5d8a; --accent-soft:#e8eff6; --good:#2e7d4f; --good-soft:#e7f3ec; --warn:#9a5b13; --warn-soft:#f8eedf;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161614; --fg:#ecebe6; --muted:#a3a29b; --line:#34332f; --card:#1f1f1c;
+    --accent:#8db6df; --accent-soft:#1f2a35; --good:#7cc79a; --good-soft:#1b2a21; --warn:#e0a85c; --warn-soft:#2e2418; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161614; --fg:#ecebe6; --muted:#a3a29b; --line:#34332f; --card:#1f1f1c;
+  --accent:#8db6df; --accent-soft:#1f2a35; --good:#7cc79a; --good-soft:#1b2a21; --warn:#e0a85c; --warn-soft:#2e2418; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.wrap[data-lang="en"] .zh{display:none} .wrap[data-lang="zh"] .en{display:none}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.toggle button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.toggle button{border:0;background:transparent;color:var(--muted);padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--accent);color:#fff}
+h2{font-size:19px;margin:36px 0 6px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:6px 0}
+.note{color:var(--muted);font-size:13.5px}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0 4px}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kc b{display:block;font-size:22px;color:var(--accent);margin-bottom:2px}
+.kc span{font-size:13.5px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 22px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:14px}
+.terms div b{color:var(--accent)}
+.tw{overflow-x:auto;margin:8px 0 4px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:170px}
+thead th{background:var(--accent-soft);font-weight:600;vertical-align:bottom}
+tbody tr:last-child td{border-bottom:0}
+td.hl{background:var(--good-soft);color:var(--good);font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-left:6px;vertical-align:2px}
+.box{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
+ul{margin:6px 0;padding-left:20px} li{margin:3px 0}
+footer{margin-top:40px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+<div class="wrap" data-lang="zh">
+
+<header>
+  <div>
+    <h1><span class="en">Voice frontend → backend handoff: progress</span><span class="zh">语音前台 → 后台交接：进展汇报</span></h1>
+    <div class="sub"><span class="en">Oct 26 – Nov 8, 2026 · Xinzhuo Yang</span><span class="zh">2026 年 10 月 26 日 – 11 月 8 日 · 杨新卓</span></div>
+  </div>
+  <div class="toggle" role="group" aria-label="Language">
+    <button data-lang="zh" aria-pressed="true">中文</button><button data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<div class="key">
+  <div class="kc"><b>620 / 695</b><span class="en">The voice model now decides on its own, while listening and speaking, whether to use a tool or hand off (was 111 untrained).</span><span class="zh">语音模型现在能边听边说、自己决定调工具还是交给后台（未训练时 111）。</span></div>
+  <div class="kc"><b>−3.4 s</b><span class="en">Same request, latent handoff started early finishes 3.4 s sooner than the text handoff (82 of 92 requests faster).</span><span class="zh">同一个请求，提前启动的 latent 交接比文字交接平均早 3.4 秒完成（92 条里 82 条更快）。</span></div>
+  <div class="kc"><b>44% vs 46%</b><span class="en">Accuracy is about the same as the text handoff.</span><span class="zh">正确率和文字交接基本持平。</span></div>
+  <div class="kc"><b>0.99 vs 57%</b><span class="en">The voice model's internals encode which word is stressed, but it answers what the stress means at near chance.</span><span class="zh">模型内部能分辨哪个词被重读，但回答重读的含义时接近瞎猜。</span></div>
+</div>
+
+<h2><span class="en">Terms</span><span class="zh">术语</span></h2>
+<div class="terms">
+  <div><b><span class="en">Frontend</span><span class="zh">前台</span></b> — <span class="en">the voice model that talks with the user: MiniCPM-o 4.5 in full duplex (it listens and speaks at the same time, one decision per second).</span><span class="zh">和用户对话的语音模型：MiniCPM-o 4.5，全双工模式（边听边说，每秒决定一次听还是说）。</span></div>
+  <div><b><span class="en">Backend</span><span class="zh">后台</span></b> — <span class="en">a larger text model that does the task: Qwen3-14B.</span><span class="zh">执行任务的更大的文本模型：Qwen3-14B。</span></div>
+  <div><b><span class="en">Handoff</span><span class="zh">交接</span></b> — <span class="en">the frontend passes a task to the backend and keeps talking.</span><span class="zh">前台把任务交给后台，自己继续陪用户说话。</span></div>
+  <div><b><span class="en">Text handoff</span><span class="zh">文字交接</span></b> — <span class="en">the frontend writes a one-sentence task description for the backend.</span><span class="zh">前台写一句任务描述交给后台。</span></div>
+  <div><b><span class="en">Latent handoff</span><span class="zh">latent 交接</span></b> — <span class="en">the frontend passes its internal memory of what it heard; a converter (Matthew's) turns it into a form the backend can read. No text is written.</span><span class="zh">前台直接传它对用户话语的内部记忆，由转换器（Matthew 训练的）转成后台能读的形式，不写文字。</span></div>
+  <div><b><span class="en">Detector</span><span class="zh">检测器</span></b> — <span class="en">a small classifier that reads the frontend's internal state and predicts whether it is about to hand off.</span><span class="zh">一个小分类器，读前台的内部状态，预测它是否马上要交接。</span></div>
+  <div><b>FDB-v3</b> — <span class="en">public benchmark of 100 spoken requests with 12 tools (travel, finance, housing, shopping).</span><span class="zh">公开的语音工具调用测试集：100 条语音请求，12 个工具（出行、金融、租房、购物）。</span></div>
+  <div><b><span class="en">Pass rate</span><span class="zh">通过率</span></b> — <span class="en">share of requests where the right tools got the right values. "Judge" lets an LLM accept equivalent values; "exact" needs exact matches.</span><span class="zh">调对工具且参数都对的比例。"judge" 由大模型判断参数是否等价；"exact" 要求完全一致。</span></div>
+</div>
+
+<h2><span class="en">Timeline</span><span class="zh">时间线</span></h2>
+<div class="tw"><table>
+<thead><tr><th><span class="en">Date</span><span class="zh">日期</span></th><th style="text-align:left"><span class="en">What</span><span class="zh">内容</span></th></tr></thead>
+<tbody>
+<tr><td>10/27–10/31</td><td style="text-align:left;white-space:normal"><span class="en">Trained the frontend to call tools and hand off in full duplex (§1)</span><span class="zh">训练前台在全双工下调工具、交接（§1）</span></td></tr>
+<tr><td>11/01</td><td style="text-align:left;white-space:normal"><span class="en">Text handoff baseline and first latent handoff test (§2, §3)</span><span class="zh">文字交接基线；第一次 latent 交接测试（§2、§3）</span></td></tr>
+<tr><td>11/03–11/05</td><td style="text-align:left;white-space:normal"><span class="en">Does the frontend's internal memory carry tone? Emotion and word stress (§7, §8)</span><span class="zh">前台内部记忆里有没有语气：情绪、重读（§7、§8）</span></td></tr>
+<tr><td>11/06</td><td style="text-align:left;white-space:normal"><span class="en">FDB-v3 in real full duplex with the trained frontend (§4)</span><span class="zh">用训练后的前台在 FDB-v3 上做真正的全双工测试（§4）</span></td></tr>
+<tr><td>11/07</td><td style="text-align:left;white-space:normal"><span class="en">FDB-v3 latent vs text handoff with Matthew's fast backend serving (§5)</span><span class="zh">用 Matthew 的快速后台服务，在 FDB-v3 上比较 latent 和文字交接（§5）</span></td></tr>
+<tr><td>11/08</td><td style="text-align:left;white-space:normal"><span class="en">Handoff detector, and live timing of an early latent handoff (§6)</span><span class="zh">交接检测器；提前启动 latent 交接的实时计时（§6）</span></td></tr>
+</tbody></table></div>
+
+<!-- 1 -->
+<h2>1 · <span class="en">Training the frontend for full duplex</span><span class="zh">训练前台的全双工能力</span></h2>
+<p class="note"><span class="en">Each test reply has one right action: call one of its own fast tools, hand off, ask, call and hand off together, or chat. 14,017 training samples, 18 voices; tools in 6 domains kept out of training. Real duplex loop, greedy decoding.</span><span class="zh">每条测试回复只有一个正确动作：调自己的快工具、交接、追问、既调用又交接、闲聊。训练数据 14,017 条，18 种声音；6 个领域的工具不参与训练。全部在真实双工循环里测，贪心解码。</span></p>
+<div class="tw"><table>
+<thead><tr><th></th><th><span class="en">Untrained</span><span class="zh">未训练</span></th><th><span class="en">First adapter</span><span class="zh">第一版</span></th><th><span class="en">Final (ft_short)</span><span class="zh">最终版（ft_short）</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Right action, full test</span><span class="zh">动作正确（完整测试集）</span></td><td>111/695</td><td>623/695</td><td class="hl">620/695</td></tr>
+<tr><td><span class="en">Right action, single-turn only</span><span class="zh">动作正确（仅单轮）</span></td><td>108/476</td><td>424/476</td><td>419/476</td></tr>
+<tr><td><span class="en">· call own tool</span><span class="zh">· 调自己的工具</span></td><td>–</td><td>210/223</td><td>212/223</td></tr>
+<tr><td><span class="en">· hand off</span><span class="zh">· 交接</span></td><td>–</td><td>163/193</td><td>174/193</td></tr>
+<tr><td><span class="en">· ask</span><span class="zh">· 追问</span></td><td>–</td><td>105/119</td><td>91/119</td></tr>
+<tr><td><span class="en">· call and hand off</span><span class="zh">· 调用 + 交接</span></td><td>–</td><td>56/69</td><td>56/69</td></tr>
+<tr><td><span class="en">· chat</span><span class="zh">· 闲聊</span></td><td>–</td><td>89/91</td><td>87/91</td></tr>
+<tr><td><span class="en">Tool call exactly right</span><span class="zh">工具调用完全正确</span></td><td>–</td><td>197/266</td><td>198/268</td></tr>
+<tr><td><span class="en">Told the user after a result came back</span><span class="zh">结果回来后告诉了用户</span></td><td>–</td><td>101/101</td><td>101/101</td></tr>
+<tr><td><span class="en">Short requests (≤3 s), right action</span><span class="zh">短请求（≤3 秒）动作正确</span></td><td>–</td><td>66/138</td><td class="hl">120/138</td></tr>
+<tr><td><span class="en">Short requests never answered</span><span class="zh">短请求一直不回应</span></td><td>–</td><td>55/138</td><td>1/138</td></tr>
+<tr><td><span class="en">Kept talking 3 s after the user cut in</span><span class="zh">用户插话后还说了 3 秒</span></td><td>14/104</td><td>19/104</td><td>22/104</td></tr>
+<tr><td><span class="en">General behavior check passed</span><span class="zh">通用行为检查通过</span></td><td>280/300</td><td>280/300</td><td>277/300</td></tr>
+</tbody></table></div>
+<p class="note"><span class="en">The final version fixes short requests; the cost is speaking sooner (more cut-in overruns, fewer asks). Live demo: replies start 2.3–4.2 s after the user stops without a tool, 5.2–5.6 s with one. An A100 is not faster than A4000 cards.</span><span class="zh">最终版修好了短请求，代价是更急着开口（被插话时停得慢、追问变少）。实时 demo：不调工具时用户说完 2.3–4.2 秒开口，调工具时 5.2–5.6 秒。A100 并不比 A4000 快。</span></p>
+
+<!-- 2 -->
+<h2>2 · <span class="en">Text handoff baseline (BFCL, spoken)</span><span class="zh">文字交接基线（BFCL 语音版）</span></h2>
+<p class="note"><span class="en">578 spoken tool requests. "Correct text" = the backend reads the exact request text (upper bound).</span><span class="zh">578 条语音工具请求。"正确文字"= 后台直接读请求原文（上限）。</span></p>
+<div class="tw"><table>
+<thead><tr><th><span class="en">Setup</span><span class="zh">设定</span></th><th><span class="en">Items</span><span class="zh">条数</span></th><th><span class="en">Text handoff</span><span class="zh">文字交接</span></th><th><span class="en">Correct text</span><span class="zh">正确文字</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Frontend holds fast tools, slow tools in backend</span><span class="zh">前台有快工具，慢工具在后台</span></td><td>554</td><td>441 (79.6%)</td><td>525 (94.8%)</td></tr>
+<tr><td><span class="en">· fast-tool requests</span><span class="zh">· 快工具请求</span></td><td>500</td><td>406</td><td>479</td></tr>
+<tr><td><span class="en">· slow-tool requests</span><span class="zh">· 慢工具请求</span></td><td>54</td><td>35</td><td>46</td></tr>
+<tr><td><span class="en">· chose correctly between own tool and handoff</span><span class="zh">· 自己调还是交接，选对了</span></td><td>554</td><td colspan="2" style="text-align:center">537 (96.9%)</td></tr>
+<tr><td><span class="en">All tools in backend, handed-off requests only <span class="tag">baseline for latent</span></span><span class="zh">所有工具都在后台，只算交接了的请求 <span class="tag">latent 的对照</span></span></td><td>510</td><td>416 (81.6%)</td><td>483 (94.7%)</td></tr>
+<tr><td><span class="en">· dev split</span><span class="zh">· 开发集</span></td><td>87</td><td>70</td><td>83</td></tr>
+<tr><td><span class="en">· held-out split</span><span class="zh">· 留出集</span></td><td>423</td><td>346</td><td>400</td></tr>
+</tbody></table></div>
+
+<!-- 3 -->
+<h2>3 · <span class="en">First latent handoff test (BFCL dev, 87 handoffs)</span><span class="zh">第一次 latent 交接测试（BFCL 开发集，87 次交接）</span></h2>
+<p class="note"><span class="en">Converter: Matthew's closed-form map, as it was. Text handoff 70, correct text 83. "Another request's" is a control: the memory of a different request.</span><span class="zh">转换器：Matthew 的闭式映射，未改动。文字交接 70，正确文字 83。"别的请求的记忆"是对照组：换成另一条请求的内部记忆。</span></p>
+<div class="tw"><table>
+<thead><tr><th><span class="en">What the backend gets</span><span class="zh">后台拿到的</span></th><th><span class="en">Memory alone</span><span class="zh">只有记忆</span></th><th><span class="en">Text + memory</span><span class="zh">文字 + 记忆</span></th><th><span class="en">Text + another request's memory</span><span class="zh">文字 + 别的请求的记忆</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Memory of what the frontend heard</span><span class="zh">前台听到的内容的记忆</span></td><td>42</td><td>67</td><td>–</td></tr>
+<tr><td><span class="en">Memory of what the frontend heard and wrote</span><span class="zh">前台听到并写下的内容的记忆</span></td><td>52</td><td>65</td><td>62</td></tr>
+</tbody></table></div>
+<p class="note"><span class="en">Memory of another request alone: 1. Nothing here beats the text handoff (70) yet.</span><span class="zh">只给别的请求的记忆：1。这一轮还没有赢过文字交接（70）的。</span></p>
+
+<!-- 4 -->
+<h2>4 · <span class="en">FDB-v3 in real full duplex, by what tools the frontend holds</span><span class="zh">FDB-v3 真实全双工：前台拿着哪些工具</span></h2>
+<p class="note"><span class="en">Trained frontend, text handoff to Qwen3-14B. "+ benchmark errors" counts the ~10 requests where the benchmark itself is wrong as passed.</span><span class="zh">训练后的前台，文字交接给 Qwen3-14B。"+ 测试集错误"把测试集本身有错的约 10 条算作通过。</span></p>
+<div class="tw"><table>
+<thead><tr><th><span class="en">Frontend holds</span><span class="zh">前台拿着</span></th><th><span class="en">Pass (judge)</span><span class="zh">通过率（judge）</span></th><th><span class="en">Pass (exact)</span><span class="zh">通过率（exact）</span></th><th><span class="en">+ benchmark errors</span><span class="zh">+ 测试集错误</span></th><th><span class="en">Handoffs</span><span class="zh">交接</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Handoff only</span><span class="zh">只有交接</span></td><td>44</td><td>28</td><td>54</td><td><span class="en">almost all</span><span class="zh">几乎全部</span></td></tr>
+<tr><td><span class="en">10 fast tools + handoff</span><span class="zh">10 个快工具 + 交接</span></td><td>46</td><td>30</td><td>56</td><td><span class="en">only the 2 slow tools</span><span class="zh">只交 2 个慢工具</span></td></tr>
+<tr><td><span class="en">All 12 tools + handoff</span><span class="zh">全部 12 个工具 + 交接</span></td><td>50</td><td>32</td><td>60</td><td><span class="en">never</span><span class="zh">从不交接</span></td></tr>
+</tbody></table></div>
+<p class="note"><span class="en">A handoff tells the result ~9 s after the user stops, against ~3 s when the frontend calls the tool itself. Written task descriptions lose values (value accuracy 0.56).</span><span class="zh">交接后用户说完约 9 秒才听到结果，前台自己调只要约 3 秒。前台写的任务描述会丢参数（参数准确率 0.56）。</span></p>
+
+<!-- 5 -->
+<h2>5 · <span class="en">FDB-v3: latent vs text, same start time</span><span class="zh">FDB-v3：latent 对文字，同一时刻启动</span></h2>
+<p class="note"><span class="en">Frontend holds only the handoff; Matthew's converter and fast backend serving. The backend starts when the frontend has finished writing its handoff call, in every condition.</span><span class="zh">前台只有交接；用 Matthew 的转换器和快速后台服务。所有条件下，后台都在前台写完交接调用时才启动。</span></p>
+<div class="tw"><table>
+<thead><tr><th><span class="en">Backend gets</span><span class="zh">后台拿到</span></th><th><span class="en">Pass (judge)</span><span class="zh">通过率（judge）</span></th><th><span class="en">Pass (exact)</span><span class="zh">通过率（exact）</span></th><th><span class="en">+ benchmark errors</span><span class="zh">+ 测试集错误</span></th><th><span class="en">Right tools (F1)</span><span class="zh">工具选对（F1）</span></th><th><span class="en">Backend time</span><span class="zh">后台耗时</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Text</span><span class="zh">文字</span></td><td>47</td><td>29</td><td>57</td><td>0.89</td><td>2.7 s</td></tr>
+<tr><td><span class="en">Latent</span><span class="zh">latent</span></td><td>43</td><td>34</td><td>53</td><td>0.79</td><td>3.8 s</td></tr>
+<tr><td><span class="en">Text + latent</span><span class="zh">文字 + latent</span></td><td class="hl">53</td><td class="hl">36</td><td class="hl">63</td><td>0.89</td><td>2.9 s</td></tr>
+<tr><td><span class="en">Another request's latent (control)</span><span class="zh">别的请求的 latent（对照）</span></td><td>0</td><td>0</td><td>10</td><td>0.02</td><td>3.3 s</td></tr>
+</tbody></table></div>
+<p class="note"><span class="en">Latent carries the request (control drops to 0), and text + latent is best. Started at the same moment, latent is ~1 s slower (converting and the longer input), so any speed gain must come from starting earlier → §6.</span><span class="zh">latent 确实带着请求信息（对照组掉到 0），文字 + latent 最好。同一时刻启动时 latent 慢约 1 秒（转换和更长的输入），所以要快只能靠更早启动 → §6。</span></p>
+
+<!-- 6 -->
+<h2>6 · <span class="en">Starting the latent handoff early</span><span class="zh">提前启动 latent 交接</span></h2>
+
+<h3>6a · <span class="en">Can a detector tell, at the first word of the reply, that the frontend will hand off?</span><span class="zh">能不能在前台回复的第一个词就判断出它要交接？</span></h3>
+<p class="note"><span class="en">Our delegation set: 1,299 replies (trained on 648, tested on 651: 187 handoffs, 260 own-tool calls, 204 talk). Score = how well it separates handoff from everything else (1 = perfect, 0.5 = chance). The frontend has 36 layers; no frontend training.</span><span class="zh">我们的交接数据：1,299 条回复（648 条训练，651 条测试：交接 187、自己调工具 260、说话 204）。分数 = 把交接和其他情况分开的程度（1 = 完美，0.5 = 瞎猜）。前台共 36 层；前台本身不训练。</span></p>
+<div class="tw"><table>
+<thead><tr><th><span class="en">What the detector reads</span><span class="zh">检测器读的</span></th><th><span class="en">At the reply's first word</span><span class="zh">回复第一个词</span></th><th><span class="en">1 s before</span><span class="zh">提前 1 秒</span></th><th><span class="en">2 s before</span><span class="zh">提前 2 秒</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Internal state, layer 9</span><span class="zh">内部状态，第 9 层</span></td><td>0.79</td><td>0.79</td><td>0.73</td></tr>
+<tr><td><span class="en">Internal state, layer 18</span><span class="zh">内部状态，第 18 层</span></td><td>0.94</td><td>0.94</td><td>0.91</td></tr>
+<tr><td><span class="en">Internal state, layer 27 <span class="tag">used</span></span><span class="zh">内部状态，第 27 层 <span class="tag">采用</span></span></td><td class="hl">0.97</td><td>0.97</td><td>0.90</td></tr>
+<tr><td><span class="en">Internal state, layer 36</span><span class="zh">内部状态，第 36 层</span></td><td>0.97</td><td>0.96</td><td>0.87</td></tr>
+<tr><td><span class="en">Memory passed in a latent handoff, layer 1</span><span class="zh">latent 交接传的记忆，第 1 层</span></td><td>0.69</td><td>0.68</td><td>0.68</td></tr>
+<tr><td><span class="en">Memory passed in a latent handoff, layer 13</span><span class="zh">latent 交接传的记忆，第 13 层</span></td><td>0.86</td><td>0.84</td><td>0.84</td></tr>
+<tr><td><span class="en">Memory passed in a latent handoff, layer 25</span><span class="zh">latent 交接传的记忆，第 25 层</span></td><td class="hl">0.98</td><td>0.97</td><td>0.92</td></tr>
+<tr><td><span class="en">Memory passed in a latent handoff, layer 36</span><span class="zh">latent 交接传的记忆，第 36 层</span></td><td>0.96</td><td>0.97</td><td>0.90</td></tr>
+</tbody></table></div>
+<p class="note"><span class="en">Three-way (handoff / own tool / talk) accuracy at the first word: 0.90, against 0.40 for always guessing the most common. Without a detector the handoff signal (the call's name) comes a median 22 tokens, 4 s, after the reply starts.</span><span class="zh">在第一个词处三分类（交接 / 自己调工具 / 说话）准确率 0.90，永远猜最多的那类只有 0.40。不用检测器的话，交接信号（调用里写出的名字）要等回复开始后中位数 22 个 token、4 秒才出现。</span></p>
+
+<div class="tw"><table>
+<thead><tr><th><span class="en">Detector threshold</span><span class="zh">检测器阈值</span></th><th><span class="en">Our data: right when it fires</span><span class="zh">我们的数据：触发时判对</span></th><th><span class="en">Our data: handoffs caught</span><span class="zh">我们的数据：抓到的交接</span></th><th><span class="en">FDB-v3: handoffs caught</span><span class="zh">FDB-v3：抓到的交接</span></th><th><span class="en">FDB-v3: false fires (frontend has own tools)</span><span class="zh">FDB-v3：误触发（前台有自己工具）</span></th></tr></thead>
+<tbody>
+<tr><td>0.3</td><td>81%</td><td>94%</td><td>84/92</td><td>12/93</td></tr>
+<tr><td>0.5</td><td>86%</td><td>90%</td><td>71/92</td><td>8/93</td></tr>
+<tr><td>0.75 <span class="tag"><span class="en">used</span><span class="zh">采用</span></span></td><td>90%</td><td>85%</td><td>54/92</td><td>3/93</td></tr>
+<tr><td>0.9</td><td>95%</td><td>72%</td><td>–</td><td>–</td></tr>
+</tbody></table></div>
+<p class="note"><span class="en">A false fire only wastes one backend run: the result is used only if the frontend then really hands off.</span><span class="zh">误触发只是让后台白跑一次：只有前台随后真的交接，结果才会被使用。</span></p>
+
+<h3>6b · <span class="en">Live FDB-v3 runs (real time, full duplex)</span><span class="zh">FDB-v3 实时运行（真实时间，全双工）</span></h3>
+<p class="note"><span class="en">All four groups use Matthew's settings (backend sees only the tool list and the memory of the whole request) and score all 100 requests.</span><span class="zh">四组都用 Matthew 的设置（后台只看到工具列表和整条请求的记忆），100 条全部打分。</span></p>
+<div class="tw"><table>
+<thead><tr><th><span class="en">Group</span><span class="zh">组</span></th><th><span class="en">Frontend holds</span><span class="zh">前台拿着</span></th><th><span class="en">Backend starts</span><span class="zh">后台何时启动</span></th><th><span class="en">Handoff by</span><span class="zh">交接方式</span></th><th><span class="en">Handoffs</span><span class="zh">交接次数</span></th><th><span class="en">Pass (judge)</span><span class="zh">通过率（judge）</span></th><th><span class="en">Pass (exact)</span><span class="zh">通过率（exact）</span></th><th><span class="en">Right tools (F1)</span><span class="zh">工具选对（F1）</span></th></tr></thead>
+<tbody>
+<tr><td>1</td><td><span class="en">fast tools + handoff</span><span class="zh">快工具 + 交接</span></td><td><span class="en">detector fires</span><span class="zh">检测器触发</span></td><td>latent</td><td>7</td><td>47</td><td>29</td><td>0.79</td></tr>
+<tr><td>2</td><td><span class="en">handoff only</span><span class="zh">只有交接</span></td><td><span class="en">detector fires (else at the call's name)</span><span class="zh">检测器触发（没触发则在写出名字时）</span></td><td>latent</td><td>92</td><td>44</td><td>32</td><td>0.78</td></tr>
+<tr><td>3</td><td><span class="en">handoff only</span><span class="zh">只有交接</span></td><td><span class="en">call's name written (Matthew's)</span><span class="zh">写出调用名字时（Matthew 的做法）</span></td><td>latent</td><td>92</td><td>43</td><td>31</td><td>0.78</td></tr>
+<tr><td>4</td><td><span class="en">handoff only</span><span class="zh">只有交接</span></td><td><span class="en">call fully written</span><span class="zh">调用写完时</span></td><td><span class="en">text</span><span class="zh">文字</span></td><td>92</td><td>46</td><td>30</td><td>0.88</td></tr>
+</tbody></table></div>
+
+<p class="note"><span class="en">Groups 2–4 on the same 92 requests; seconds after the user stops talking (median).</span><span class="zh">第 2–4 组，同样的 92 条请求；从用户说完开始计时（中位数）。</span></p>
+<div class="tw"><table>
+<thead><tr><th></th><th><span class="en">2 · detector + latent</span><span class="zh">2 · 检测器 + latent</span></th><th><span class="en">3 · name + latent</span><span class="zh">3 · 名字 + latent</span></th><th><span class="en">4 · text</span><span class="zh">4 · 文字</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Backend starts</span><span class="zh">后台启动</span></td><td class="hl">1.3</td><td>5.7</td><td>7.5</td></tr>
+<tr><td><span class="en">Backend done</span><span class="zh">后台完成</span></td><td class="hl">6.1</td><td>8.8</td><td>10.8</td></tr>
+<tr><td><span class="en">Result back to the frontend</span><span class="zh">结果送回前台</span></td><td class="hl">8.1</td><td>10.0</td><td>12.0</td></tr>
+<tr><td><span class="en">Frontend starts saying the answer</span><span class="zh">前台开始说答案</span></td><td class="hl">8</td><td>10</td><td>12</td></tr>
+<tr><td><span class="en">Frontend finishes the answer (task done)</span><span class="zh">前台说完答案（任务完成）</span></td><td class="hl">14</td><td>17</td><td>19</td></tr>
+<tr><td><span class="en">Backend's own time</span><span class="zh">后台本身耗时</span></td><td>3.3</td><td>3.3</td><td>3.3</td></tr>
+</tbody></table></div>
+
+<p class="note"><span class="en">Per request, against the text handoff (group 4):</span><span class="zh">逐条对比文字交接（第 4 组）：</span></p>
+<div class="tw"><table>
+<thead><tr><th></th><th><span class="en">Earlier on average</span><span class="zh">平均提前</span></th><th><span class="en">Faster</span><span class="zh">更快</span></th><th><span class="en">Same</span><span class="zh">一样</span></th><th><span class="en">Slower</span><span class="zh">更慢</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">2 · detector + latent, task done</span><span class="zh">2 · 检测器 + latent，任务完成</span></td><td class="hl">3.4 s</td><td>82</td><td>2</td><td>8</td></tr>
+<tr><td><span class="en">2 · detector + latent, answer starts</span><span class="zh">2 · 检测器 + latent，开始说答案</span></td><td>2.9 s</td><td>86</td><td>2</td><td>4</td></tr>
+<tr><td><span class="en">3 · name + latent, task done</span><span class="zh">3 · 名字 + latent，任务完成</span></td><td>1.4 s</td><td>72</td><td>5</td><td>15</td></tr>
+<tr><td><span class="en">3 · name + latent, answer starts</span><span class="zh">3 · 名字 + latent，开始说答案</span></td><td>1.0 s</td><td>83</td><td>3</td><td>6</td></tr>
+</tbody></table></div>
+<ul class="note">
+<li><span class="en">The detector caught 54 of 92 handoffs on FDB-v3; on those the backend was done 4.7 s after the user stopped, before the frontend had even written the call's name.</span><span class="zh">检测器在 FDB-v3 上抓到 92 次交接中的 54 次；这些请求里，后台在用户说完 4.7 秒就做完了，比前台写出调用名字还早。</span></li>
+<li><span class="en">Results are held until the frontend's call confirms the handoff; that wait is why "result back" is 8.1 s, not ~5 s.</span><span class="zh">结果要等前台写出调用、确认是交接后才放行，所以"结果送回"是 8.1 秒而不是约 5 秒。</span></li>
+<li><span class="en">Group 1: with its own tools the frontend handed off only 7 times in 100; the detector fired 8 times, 3 of them false.</span><span class="zh">第 1 组：前台有自己的工具时，100 条里只交接了 7 次；检测器触发 8 次，其中 3 次误触发。</span></li>
+<li><span class="en">Accuracy: same-request wins are 8 for latent and 10 for text (judge), 11 and 9 (exact): even. Latent picks a wrong or extra tool more often (F1 0.78 vs 0.88).</span><span class="zh">正确率：逐条比较，latent 赢 8 条、文字赢 10 条（judge）；exact 下是 11 对 9，持平。latent 更常选错或多选工具（F1 0.78 对 0.88）。</span></li>
+</ul>
+
+<!-- 7 -->
+<h2>7 · <span class="en">Tone, part 1: emotion</span><span class="zh">语气之一：情绪</span></h2>
+<p class="note"><span class="en">CREMA-D: 7,442 clips, 91 actors, 6 emotions (chance 0.17). Score = balanced accuracy, tested on unseen actors.</span><span class="zh">CREMA-D：7,442 条录音，91 位演员，6 种情绪（瞎猜 0.17）。分数 = 平衡准确率，在没见过的演员上测。</span></p>
+<div class="tw"><table>
+<thead><tr><th><span class="en">Where the emotion is read</span><span class="zh">从哪里读情绪</span></th><th><span class="en">Score</span><span class="zh">分数</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Frontend's internal memory, layer 1 (trained or untrained frontend alike)</span><span class="zh">前台内部记忆，第 1 层（训练前后一样）</span></td><td class="hl">0.73</td></tr>
+<tr><td><span class="en">Frontend's internal memory, layer 36</span><span class="zh">前台内部记忆，第 36 层</span></td><td>0.61</td></tr>
+<tr><td><span class="en">Hand-made acoustic features (pitch, timbre)</span><span class="zh">人工声学特征（音高、音色）</span></td><td>0.51</td></tr>
+<tr><td><span class="en">Frontend asked "how did the speaker sound?" (says "neutral" 91–97%)</span><span class="zh">直接问前台"说话人听起来怎样"（91–97% 回答"平静"）</span></td><td>0.18–0.21</td></tr>
+<tr><td><span class="en">Backend after the latent handoff (Matthew's converter)</span><span class="zh">latent 交接后的后台（Matthew 的转换器）</span></td><td>0.27</td></tr>
+<tr><td><span class="en">Backend after text + latent</span><span class="zh">文字 + latent 后的后台</span></td><td>0.22</td></tr>
+<tr><td><span class="en">Backend after text only</span><span class="zh">只有文字时的后台</span></td><td>0.18</td></tr>
+<tr><td><span class="en">Backend after another clip's latent (control)</span><span class="zh">别的录音的 latent（对照）</span></td><td>0.17</td></tr>
+</tbody></table></div>
+<p class="note"><span class="en">The frontend holds the emotion but does not say it, and the current converter passes only a trace of it to the backend.</span><span class="zh">前台内部有情绪信息但说不出来；现在的转换器只把一点点传给了后台。</span></p>
+
+<!-- 8 -->
+<h2>8 · <span class="en">Tone, part 2: word stress that changes meaning</span><span class="zh">语气之二：改变含义的重读</span></h2>
+<p class="note"><span class="en">StressTest: 218 real recordings where the stressed word changes the meaning ("I didn't say <i>she</i> took it" vs "I didn't say she <i>took</i> it").</span><span class="zh">StressTest：218 条真人录音，重读不同的词含义就不同（"I didn't say <i>she</i> took it" 和 "I didn't say she <i>took</i> it"）。</span></p>
+<div class="tw"><table>
+<thead><tr><th><span class="en">Frontend picks the intended meaning (2 options, chance 50%)</span><span class="zh">前台选出说话人想表达的含义（二选一，瞎猜 50%）</span></th><th><span class="en">Untrained</span><span class="zh">未训练</span></th><th><span class="en">Trained</span><span class="zh">训练后</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">From the audio</span><span class="zh">听录音</span></td><td>56.9%</td><td>57.3%</td></tr>
+<tr><td><span class="en">From the audio, with its frontend instructions</span><span class="zh">听录音，带前台指令</span></td><td>–</td><td>53.2%</td></tr>
+<tr><td><span class="en">From plain text (no stress info)</span><span class="zh">读纯文字（没有重读信息）</span></td><td colspan="2" style="text-align:center">49%</td></tr>
+<tr><td><span class="en">From text with the stressed word marked</span><span class="zh">读标出重读词的文字</span></td><td>72.0%</td><td>67.9%</td></tr>
+</tbody></table></div>
+<div class="tw"><table>
+<thead><tr><th><span class="en">Which word is stressed? (detector, chance 0.19)</span><span class="zh">哪个词被重读？（检测器，瞎猜 0.19）</span></th><th><span class="en">Top-1 right</span><span class="zh">第一选择正确</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Frontend's internal memory, layer 1</span><span class="zh">前台内部记忆，第 1 层</span></td><td class="hl">0.99</td></tr>
+<tr><td><span class="en">Frontend's internal memory, layer 34</span><span class="zh">前台内部记忆，第 34 层</span></td><td>0.86</td></tr>
+<tr><td><span class="en">Frontend's internal state, early → late layers</span><span class="zh">前台内部状态，浅层 → 深层</span></td><td>0.98 → 0.82</td></tr>
+<tr><td><span class="en">Hand-made acoustic features (length, pitch, loudness)</span><span class="zh">人工声学特征（时长、音高、响度）</span></td><td>0.68</td></tr>
+<tr><td><span class="en">Same model reading the text</span><span class="zh">同一模型读文字</span></td><td>0.36</td></tr>
+</tbody></table></div>
+<p class="note"><span class="en">"Hears it but can't say it": the stress is almost perfectly in its memory, yet its answers are near chance. Also confirmed on my own two recordings of the same sentence. This is where latent can beat text.</span><span class="zh">"听得出、说不出"：重读几乎完美地存在内部记忆里，但回答接近瞎猜。用我自己录的同一句话的两个版本也验证了。这正是 latent 可能赢过文字的地方。</span></p>
+
+<!-- next -->
+<h2><span class="en">Next</span><span class="zh">下一步</span></h2>
+<ul>
+<li><span class="en"><b>Faster handoff without training:</b> lower the detector threshold (catches 71–84 of 92 instead of 54) and release the result once the call's name appears.</span><span class="zh"><b>不训练也能更快：</b>调低检测器阈值（能抓到 71–84/92，而不是 54），并在调用名字一出现就放行结果。</span></li>
+<li><span class="en"><b>Open decision:</b> train the frontend to emit the handoff signal at the start of its reply (one special token). Estimated ~4.4 s earlier than Matthew's trigger; the converter may then need retraining.</span><span class="zh"><b>待定：</b>训练前台在回复开头就发出交接信号（一个专用 token）。估计比 Matthew 的触发方式早约 4.4 秒；转换器可能要重新训练。</span></li>
+<li><span class="en"><b>Tone converter:</b> carry meaning-changing stress through the handoff (plan written, not trained yet).</span><span class="zh"><b>语气转换器：</b>让改变含义的重读也能通过交接传给后台（方案已写，尚未训练）。</span></li>
+</ul>
+
+<footer><span class="en">Frontend MiniCPM-o 4.5 (fine-tuned adapter ft_short) · backend Qwen3-14B · converter and fast backend serving by Matthew Sun · all timings measured on A4000 GPUs.</span><span class="zh">前台 MiniCPM-o 4.5（微调版 ft_short）· 后台 Qwen3-14B · 转换器和快速后台服务由 Matthew Sun 提供 · 所有计时在 A4000 显卡上测得。</span></footer>
+</div>
+<script>
+(function(){
+  var root=document.querySelector('.wrap'), btns=document.querySelectorAll('.toggle button');
+  function set(l){ root.dataset.lang=l; btns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.lang===l?'true':'false')}); try{localStorage.setItem('lang',l)}catch(e){} }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ set(b.dataset.lang) }) });
+  try{ var s=localStorage.getItem('lang'); if(s==='zh'||s==='en') set(s) }catch(e){}
+})();
+</script>

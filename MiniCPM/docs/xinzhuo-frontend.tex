@@ -1,0 +1,95 @@
+% Harness and post-trained frontend (Xinzhuo). Style: ASD-STE100. Shortened for the 6-page limit.
+% Same text as sections/xinzhuo-frontend.tex in Overleaf (2026-11-11).
+\subsection{Post-trained frontend}
+\label{sec:frontend}
+\label{sec:ft}
+The released MiniCPM-o~4.5~\cite{minicpmo} made no tool call in full-duplex mode, and its duplex decoder blocks 6,965 tokens, which include the newline and the brackets of a tool call. Thus, we post-trained the frontend to call tools and to hand off in full duplex.
+
+\textbf{Terms.} The frontend reads the audio in one-second \emph{duplex units}, in each of which it listens or speaks a few tokens. It calls \emph{fast tools} (0.5\,s or less) itself; only the backend calls slow tools. To hand off, the frontend calls \texttt{spawn\_thinking} with one argument, the \emph{objective}: one sentence that tells the backend what the user wants, with every value that the user said. In the BFCL runs, the frontend prompt holds 2 to 9 \emph{decoy} fast tools, but never the tools of the item, so the frontend must hand off. \texttt{ft\_short} is our final frontend (a LoRA adapter).
+
+\textbf{Data.} Each sample has one correct action for the user's last turn: call a fast tool, hand off, ask for a missing value, chat, or call a fast tool and hand off the rest. The 14,168 tools come from ToolACE~\cite{toolace} and When2Call~\cite{when2call}. Qwen3-14B~\cite{qwen3} labels each tool fast or slow, and the tools of six domains are only in dev and test. An LLM wrote each sample individually. An automatic checker and four fix rounds make sure that every value is one that the user said and can say aloud, and that the user can answer every question. A review of 280 stratified samples found the correct action on 97.5\%. The set has 14,017 samples (train 12,632, dev 690, test 695). Kokoro~\cite{kokoro} speaks the user turns with 18 voices. To keep its other duplex behavior (listen through pauses, stop at a cut-in, chat), we also train on 3,229 conversations of the released frontend with scripted DailyDialog~\cite{dailydialog} users, in its own duplex loop (self-distillation).
+
+\textbf{Training and results.} We train LoRA~\cite{lora} adapters (rank 16) on the language model, with all the data (dev loss 0.399, against 1.57 before training). Because this first adapter did not reply to short requests, \texttt{ft\_short} continues on 1,668 new short or paused requests and 15\% of the old data. In the real duplex loop (Table~\ref{tab:ft}), the frontend takes the correct action on 89\% of the test items, whose tools are never in training, against 16\% before training. \texttt{ft\_short} also replies to almost all short requests, but it continues to speak after a cut-in more frequently.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+(\%) & Released & First & \texttt{ft\_short} \\
+\midrule
+Correct action & 16.0 & \textbf{89.6} & 89.2 \\
+Tool call exactly correct & -- & \textbf{74.1} & 73.9 \\
+Short requests, correct action & -- & 47.8 & \textbf{87.0} \\
+Short requests, no reply $\downarrow$ & -- & 39.9 & \textbf{0.7} \\
+Talks 3\,s after a cut-in $\downarrow$ & \textbf{13.5} & 18.3 & 21.2 \\
+General behavior check & \textbf{93.3} & \textbf{93.3} & 92.3 \\
+\bottomrule
+\end{tabular}}
+\caption{Post-trained frontend, real duplex loop, 695 test items. Short: 3\,s or less. Behavior check: 300 DailyDialog conversations. $\downarrow$: lower is better.}
+\label{tab:ft}
+\end{table}
+
+\subsection{An earlier handoff decision}
+\label{sec:probe}
+The frontend writes its \texttt{spawn\_thinking} call after its acknowledgment, a median of 22 tokens (4\,s) after the reply starts. A linear probe~\cite{probes} on the hidden state of \texttt{ft\_short} at the first token of the reply shows the decision before this. We fit it on 648 replies to dev items and test it on 651 replies to test items. The label is the action that the frontend then took. The AUC is 0.79, 0.94, 0.97 and 0.97 at layers 9, 18, 27 and 36 (we use layer 27), and a three-way classifier (hand off, own tool, talk) is correct on 90\%, against 40\% for the majority class.
+
+\textbf{Probe trigger.} When the probe fires, the backend starts a speculative run. The harness releases its result only if the frontend then calls \texttt{spawn\_thinking}, and discards it if not, so a false fire costs only backend time. The frontend does not change. If the probe does not fire, the backend starts at the call name.
+
+\textbf{Live test.} On FD-Bench~v3~\cite{fdbv3} in real time, with the latent route of Section~\ref{sec:latent}, the backend starts 1.3\,s after the request ends, against 5.7\,s at the call name and 7.5\,s for the objective route (Table~\ref{tab:live}). The task is complete 3.4\,s sooner than with the objective route (mean paired difference), with about the same pass counts. The probe fired on 54 of the 92 handoffs and on 3 of the 93 other items. The lower tool F1 comes from the mapped rows, not from the probe.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Backend starts at & Start (s) & Done (s) & Judge & Exact & Tool F1 \\
+\midrule
+complete call (objective) & 7.5 & 19 & \textbf{56} & 40 & \textbf{0.88} \\
+call name (latent) & 5.7 & 17 & 53 & 41 & 0.78 \\
+probe fire (latent) & \textbf{1.3} & \textbf{14} & 54 & \textbf{42} & 0.78 \\
+\bottomrule
+\end{tabular}}
+\caption{Live FD-Bench~v3, 92 handoffs. Start, Done: median seconds after the request ends. Judge, Exact: items passed of 100 (LLM judge; exact values).}
+\label{tab:live}
+\end{table}
+
+\subsection{Harness}
+\label{sec:harness}
+We build on OpenInteraction~\cite{openinteraction}. Each task has an identity, an acknowledgment, progress events and a queued result, and the user can redirect or cancel it. We added: recovery of the task identity when the user speaks during the acknowledgment; announcements that wait for 1\,s of user silence; the transport (not yet the latent itself) for a latent return path; and spoken end-to-end tests.
+
+\subsection{Tone}
+\label{sec:tone}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Read from & Emotion & Stressed word \\
+\midrule
+Frontend KV rows (probe) & \textbf{0.73} & \textbf{0.99} \\
+Acoustic features (probe) & 0.51 & 0.68 \\
+Text only & 0.18 & 0.36 \\
+\midrule
+\emph{Chance} & \emph{0.17} & \emph{0.19} \\
+\bottomrule
+\end{tabular}
+\caption{Tone in the frontend. Emotion: CREMA-D~\cite{cremad}, six classes, balanced accuracy on actors not in training.
+Stressed word: StressTest~\cite{stresstest}, top-1 accuracy. Text only: the backend reads the transcript (emotion), and the
+same model reads the text (stress).}
+\label{tab:tone}
+\end{table}
+A text objective cannot carry tone, but probes on the frontend's KV rows read the emotion at 0.73 and the stressed word at 0.99, above acoustic features and text (Table~\ref{tab:tone}). But the frontend does not use these cues. When we ask how the speaker sounds, it is correct on 0.18 to 0.21. It selects the meaning of a stressed sentence on 57.3\% (chance 50\%), against 67.9\% from text with the stressed word marked. Through the current mapper, the backend gets the emotion correct on 0.27. RQ2 will test whether these cues change the correct action (Section~\ref{sec:next}).
+
+% ---------------------------------------------------------------------------------------------------------------
+% New bibitems for main.tex (check the arXiv numbers marked "verify" before submission):
+% \bibitem{toolace} W. Liu et al. \emph{ToolACE: Winning the Points of LLM Function Calling}. 2024. \href{https://arxiv.org/abs/2409.00920}{arXiv:2409.00920}.
+% \bibitem{when2call} H. Ross et al. \emph{When2Call: When (not) to Call Tools}. NAACL 2025. \href{https://arxiv.org/abs/2504.18851}{arXiv:2504.18851}. % verify
+% \bibitem{bfcl} S. G. Patil et al. \emph{The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models}. ICML 2025.
+% \bibitem{kokoro} hexgrad. \emph{Kokoro-82M}. Hugging Face model. \href{https://huggingface.co/hexgrad/Kokoro-82M}{Model card}.
+% \bibitem{dailydialog} Y. Li et al. \emph{DailyDialog: A Manually Labelled Multi-turn Dialogue Dataset}. IJCNLP 2017. \href{https://arxiv.org/abs/1710.03957}{arXiv:1710.03957}.
+% \bibitem{lora} E. J. Hu et al. \emph{LoRA: Low-Rank Adaptation of Large Language Models}. ICLR 2022. \href{https://arxiv.org/abs/2106.09685}{arXiv:2106.09685}.
+% \bibitem{probes} G. Alain and Y. Bengio. \emph{Understanding Intermediate Layers Using Linear Classifier Probes}. 2016. \href{https://arxiv.org/abs/1610.01644}{arXiv:1610.01644}.
+% \bibitem{cremad} H. Cao et al. \emph{CREMA-D: Crowd-Sourced Emotional Multimodal Actors Dataset}. IEEE Transactions on Affective Computing, 2014.
+% \bibitem{stresstest} I. Yosha, G. Maimon, and Y. Adi. \emph{StressTest: Can YOUR Speech LM Handle the Stress?} 2025. \href{https://arxiv.org/abs/2505.22765}{arXiv:2505.22765}. % verify
